@@ -5,6 +5,7 @@ import { io, Socket } from "socket.io-client";
 import BroadcastHeader from "@/components/BroadcastHeader";
 import BroadcastFooter from "@/components/BroadcastFooter";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import { D3Odometer, D3Reveal } from "@/components/D3Motion";
 import {
   AUCTION_ID,
   POSITION_LABEL,
@@ -125,68 +126,76 @@ export default function ResultsPage() {
         )}
 
         {loading || !data ? (
-          <div className="border border-outline bg-[#121215] p-gutter-xl rounded-sm text-center text-on-surface-muted">
+          <div className="border border-outline bg-[#121215] p-gutter-xl rounded-sm text-center text-on-surface-muted d3-shimmer">
             Loading auction results…
           </div>
         ) : (
           <>
             {/* 4 Orange-Bordered KPI Cards */}
             <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
-                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
-                  verified
-                </span>
-                <div>
-                  <span className="font-headline text-[38px] leading-none text-success tabular-nums block">
-                    {data.sold.length}
+              <D3Reveal delay={0}>
+                <div className="d3-card-lift bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4 h-full">
+                  <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                    verified
                   </span>
-                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
-                    PLAYERS SOLD
-                  </span>
+                  <div>
+                    <span className="font-headline text-[38px] leading-none text-success tabular-nums block">
+                      <D3Odometer value={data.sold.length} />
+                    </span>
+                    <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                      PLAYERS SOLD
+                    </span>
+                  </div>
                 </div>
-              </div>
+              </D3Reveal>
 
-              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
-                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
-                  hourglass_empty
-                </span>
-                <div>
-                  <span className="font-headline text-[38px] leading-none text-on-surface-muted tabular-nums block">
-                    {data.unsold.length}
+              <D3Reveal delay={55}>
+                <div className="d3-card-lift bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4 h-full">
+                  <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                    hourglass_empty
                   </span>
-                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
-                    UNSOLD
-                  </span>
+                  <div>
+                    <span className="font-headline text-[38px] leading-none text-on-surface-muted tabular-nums block">
+                      <D3Odometer value={data.unsold.length} />
+                    </span>
+                    <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                      UNSOLD
+                    </span>
+                  </div>
                 </div>
-              </div>
+              </D3Reveal>
 
-              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
-                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
-                  database
-                </span>
-                <div className="min-w-0">
-                  <span className="font-headline text-[34px] leading-none text-primary tabular-nums block truncate">
-                    {formatMoney(data.totalSpent)}
+              <D3Reveal delay={110}>
+                <div className="d3-card-lift bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4 h-full">
+                  <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                    database
                   </span>
-                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
-                    TOTAL SPENT
-                  </span>
+                  <div className="min-w-0">
+                    <span className="font-headline text-[34px] leading-none text-primary tabular-nums block truncate">
+                      <D3Odometer value={data.totalSpent} format={formatMoney} />
+                    </span>
+                    <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                      TOTAL SPENT
+                    </span>
+                  </div>
                 </div>
-              </div>
+              </D3Reveal>
 
-              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
-                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
-                  emoji_events
-                </span>
-                <div className="min-w-0">
-                  <span className="font-headline text-[34px] leading-none text-on-surface tabular-nums block truncate">
-                    {data.sold[0] ? formatMoney(data.sold[0].amount) : "—"}
+              <D3Reveal delay={165}>
+                <div className="d3-card-lift bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4 h-full">
+                  <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                    emoji_events
                   </span>
-                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
-                    TOP SALE
-                  </span>
+                  <div className="min-w-0">
+                    <span className="font-headline text-[34px] leading-none text-on-surface tabular-nums block truncate">
+                      {data.sold[0] ? <D3Odometer value={data.sold[0].amount} format={formatMoney} /> : "—"}
+                    </span>
+                    <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                      TOP SALE
+                    </span>
+                  </div>
                 </div>
-              </div>
+              </D3Reveal>
             </section>
 
             {/* Sold Players Table */}
@@ -357,10 +366,10 @@ export default function ResultsPage() {
                   </span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {data.teamSummaries.map((t) => (
+                  {data.teamSummaries.map((t, idx) => (
+                    <D3Reveal key={t.id} delay={idx * 45}>
                     <div
-                      key={t.id}
-                      className="border border-primary/50 bg-[#121215] rounded-sm overflow-hidden flex flex-col"
+                      className="d3-card-lift border border-primary/50 bg-[#121215] rounded-sm overflow-hidden flex flex-col h-full"
                     >
                       <div className="px-4 py-2.5 border-b border-outline bg-[#0F0F12] flex items-center justify-between gap-2">
                         <Link
@@ -404,6 +413,7 @@ export default function ResultsPage() {
                         )}
                       </div>
                     </div>
+                    </D3Reveal>
                   ))}
                 </div>
               </section>

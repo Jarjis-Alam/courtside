@@ -5,6 +5,13 @@ import BroadcastHeader from "@/components/BroadcastHeader";
 import BroadcastFooter from "@/components/BroadcastFooter";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import {
+  D3LiveDot,
+  D3Magnetic,
+  D3Odometer,
+  D3ProgressBar,
+  D3Reveal,
+} from "@/components/D3Motion";
+import {
   AUCTION_ID,
   AuctionSnapshot,
   POSITION_LABEL,
@@ -65,7 +72,7 @@ export default function HomePage() {
             </span>
             <Link
               href="/auction"
-              className="inline-flex items-center justify-center gap-1.5 bg-primary text-on-primary px-gutter-md py-2 rounded-sm uppercase tracking-wider font-label text-label-md font-bold transition-colors duration-state-change hover:bg-burnt-orange hover:text-on-primary-container whitespace-nowrap"
+              className="d3-press inline-flex items-center justify-center gap-1.5 bg-primary text-on-primary px-gutter-md py-2 rounded-sm uppercase tracking-wider font-label text-label-md font-bold hover:bg-burnt-orange hover:text-on-primary-container whitespace-nowrap"
             >
               <span>ENTER AUCTION</span>
               <span aria-hidden="true">→</span>
@@ -92,45 +99,59 @@ export default function HomePage() {
 
           <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 md:px-gutter-xl py-12 md:py-16">
             <div className="max-w-[580px] flex flex-col items-start gap-4 md:gap-5">
-              <p className="text-[12px] sm:text-[14px] md:text-[16px] italic font-semibold uppercase tracking-[0.26em] text-on-surface">
-                INTRA BASKETBALL LEAGUE
-              </p>
+              <D3Reveal delay={0} y={10}>
+                <p className="text-[12px] sm:text-[14px] md:text-[16px] italic font-semibold uppercase tracking-[0.26em] text-on-surface">
+                  INTRA BASKETBALL LEAGUE
+                </p>
+              </D3Reveal>
 
-              <h1 className="font-headline italic uppercase leading-[0.86] tracking-[0.02em] text-[72px] sm:text-[92px] lg:text-[116px]">
-                <span className="block text-on-surface">PLAYER</span>
-                <span className="block text-primary">AUCTION</span>
-              </h1>
+              <D3Reveal delay={60} y={16}>
+                <h1 className="font-headline italic uppercase leading-[0.86] tracking-[0.02em] text-[72px] sm:text-[92px] lg:text-[116px]">
+                  <span className="block text-on-surface">PLAYER</span>
+                  <span className="block text-primary">AUCTION</span>
+                </h1>
+              </D3Reveal>
 
-              <p className="font-headline italic uppercase text-[22px] sm:text-[26px] tracking-[0.06em] text-on-surface">
-                BUILD YOUR DYNASTY.
-              </p>
+              <D3Reveal delay={120} y={12}>
+                <p className="font-headline italic uppercase text-[22px] sm:text-[26px] tracking-[0.06em] text-on-surface">
+                  BUILD YOUR DYNASTY.
+                </p>
+              </D3Reveal>
 
-              <p className="text-body-md sm:text-body-lg text-on-surface-muted max-w-md leading-relaxed">
-                A live, real-time player auction for the college basketball league. Bid, build your
-                squad and compete for the championship.
-              </p>
+              <D3Reveal delay={170} y={10}>
+                <p className="text-body-md sm:text-body-lg text-on-surface-muted max-w-md leading-relaxed">
+                  A live, real-time player auction for the college basketball league. Bid, build your
+                  squad and compete for the championship.
+                </p>
+              </D3Reveal>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Link
-                  href="/auction"
-                  className="inline-flex items-center justify-center gap-2 bg-primary text-on-primary px-6 py-3 rounded-sm uppercase tracking-wider font-label text-label-lg font-bold transition-colors duration-state-change hover:bg-burnt-orange hover:text-on-primary-container"
-                >
-                  <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                    gavel
-                  </span>
-                  <span>ENTER AUCTION</span>
-                </Link>
+              <D3Reveal delay={220} y={10}>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <D3Magnetic>
+                    <Link
+                      href="/auction"
+                      className="d3-press inline-flex items-center justify-center gap-2 bg-primary text-on-primary px-6 py-3 rounded-sm uppercase tracking-wider font-label text-label-lg font-bold hover:bg-burnt-orange hover:text-on-primary-container"
+                    >
+                      <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                        gavel
+                      </span>
+                      <span>ENTER AUCTION</span>
+                    </Link>
+                  </D3Magnetic>
 
-                <Link
-                  href="/players"
-                  className="inline-flex items-center justify-center gap-2 bg-[#0A0A0C]/80 text-on-surface border border-on-surface/50 px-6 py-3 rounded-sm uppercase tracking-wider font-label text-label-lg font-bold transition-colors duration-state-change hover:border-primary hover:text-primary"
-                >
-                  <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                    layers
-                  </span>
-                  <span>BROWSE CATALOGUE</span>
-                </Link>
-              </div>
+                  <D3Magnetic strength={0.18} maxShift={4}>
+                    <Link
+                      href="/players"
+                      className="d3-press inline-flex items-center justify-center gap-2 bg-[#0A0A0C]/80 text-on-surface border border-on-surface/50 px-6 py-3 rounded-sm uppercase tracking-wider font-label text-label-lg font-bold hover:border-primary hover:text-primary"
+                    >
+                      <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                        layers
+                      </span>
+                      <span>BROWSE CATALOGUE</span>
+                    </Link>
+                  </D3Magnetic>
+                </div>
+              </D3Reveal>
             </div>
           </div>
         </section>
@@ -165,92 +186,104 @@ export default function HomePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* TEAMS */}
-              <Link
-                href="/team"
-                className="group bg-[#121215] border border-primary/70 hover:border-primary px-6 py-5 rounded-sm flex items-center gap-5 transition-colors duration-state-change"
-              >
-                <span
-                  className="material-symbols-outlined text-primary text-[38px] shrink-0"
-                  aria-hidden="true"
+              <D3Reveal delay={60}>
+                <Link
+                  href="/team"
+                  className="group d3-card-lift d3-press bg-[#121215] border border-primary/70 hover:border-primary px-6 py-5 rounded-sm flex items-center gap-5 h-full"
                 >
-                  groups
-                </span>
-                <div className="min-w-0">
-                  <span className="font-headline text-[42px] leading-none text-on-surface tabular-nums block">
-                    {snap ? snap.teams.length : "—"}
+                  <span
+                    className="material-symbols-outlined text-primary text-[38px] shrink-0"
+                    aria-hidden="true"
+                  >
+                    groups
                   </span>
-                  <span className="text-label-sm uppercase tracking-[0.14em] text-on-surface-muted block mt-1">
-                    TEAMS
-                  </span>
-                </div>
-              </Link>
+                  <div className="min-w-0">
+                    <span className="font-headline text-[42px] leading-none text-on-surface tabular-nums block">
+                      {snap ? <D3Odometer value={snap.teams.length} /> : "—"}
+                    </span>
+                    <span className="text-label-sm uppercase tracking-[0.14em] text-on-surface-muted block mt-1">
+                      TEAMS
+                    </span>
+                  </div>
+                </Link>
+              </D3Reveal>
 
               {/* PLAYERS */}
-              <Link
-                href="/players"
-                className="group bg-[#121215] border border-primary/70 hover:border-primary px-6 py-5 rounded-sm flex items-center gap-5 transition-colors duration-state-change"
-              >
-                <span
-                  className="material-symbols-outlined text-primary text-[38px] shrink-0"
-                  aria-hidden="true"
+              <D3Reveal delay={120}>
+                <Link
+                  href="/players"
+                  className="group d3-card-lift d3-press bg-[#121215] border border-primary/70 hover:border-primary px-6 py-5 rounded-sm flex items-center gap-5 h-full"
                 >
-                  person
-                </span>
-                <div className="min-w-0">
-                  <span className="font-headline text-[42px] leading-none text-on-surface tabular-nums block">
-                    {snap ? totalPlayers : "—"}
+                  <span
+                    className="material-symbols-outlined text-primary text-[38px] shrink-0"
+                    aria-hidden="true"
+                  >
+                    person
                   </span>
-                  <span className="text-label-sm uppercase tracking-[0.14em] text-on-surface-muted block mt-1">
-                    PLAYERS
-                  </span>
-                </div>
-              </Link>
+                  <div className="min-w-0">
+                    <span className="font-headline text-[42px] leading-none text-on-surface tabular-nums block">
+                      {snap ? <D3Odometer value={totalPlayers} /> : "—"}
+                    </span>
+                    <span className="text-label-sm uppercase tracking-[0.14em] text-on-surface-muted block mt-1">
+                      PLAYERS
+                    </span>
+                  </div>
+                </Link>
+              </D3Reveal>
 
               {/* AUCTION STATUS */}
-              <Link
-                href="/auction"
-                className="group bg-[#121215] border border-primary/70 hover:border-primary px-6 py-5 rounded-sm flex items-center gap-5 transition-colors duration-state-change"
-              >
-                <span
-                  className="material-symbols-outlined text-primary text-[38px] shrink-0"
-                  aria-hidden="true"
+              <D3Reveal delay={180}>
+                <Link
+                  href="/auction"
+                  className="group d3-card-lift d3-press bg-[#121215] border border-primary/70 hover:border-primary px-6 py-5 rounded-sm flex items-center gap-5 h-full"
                 >
-                  gavel
-                </span>
-                <div className="min-w-0">
-                  <span className="font-headline text-[34px] leading-none text-on-surface uppercase truncate block">
-                    {snap ? snap.status : "—"}
+                  <span
+                    className="material-symbols-outlined text-primary text-[38px] shrink-0"
+                    aria-hidden="true"
+                  >
+                    gavel
                   </span>
-                  <span className="text-label-sm uppercase tracking-[0.14em] text-on-surface-muted block mt-1.5">
-                    AUCTION STATUS
-                  </span>
-                </div>
-              </Link>
+                  <div className="min-w-0">
+                    <span className="font-headline text-[34px] leading-none text-on-surface uppercase truncate flex items-center gap-2">
+                      {snap?.status === "LIVE" && <D3LiveDot />}
+                      <span>{snap ? snap.status : "—"}</span>
+                    </span>
+                    <span className="text-label-sm uppercase tracking-[0.14em] text-on-surface-muted block mt-1.5">
+                      AUCTION STATUS
+                    </span>
+                  </div>
+                </Link>
+              </D3Reveal>
 
               {/* TOTAL PURSE */}
-              <Link
-                href="/results"
-                className="group bg-[#121215] border border-primary/70 hover:border-primary px-6 py-5 rounded-sm flex items-center gap-5 transition-colors duration-state-change"
-              >
-                <span
-                  className="material-symbols-outlined text-primary text-[38px] shrink-0"
-                  aria-hidden="true"
+              <D3Reveal delay={240}>
+                <Link
+                  href="/results"
+                  className="group d3-card-lift d3-press bg-[#121215] border border-primary/70 hover:border-primary px-6 py-5 rounded-sm flex items-center gap-5 h-full"
                 >
-                  database
-                </span>
-                <div className="min-w-0">
-                  <span className="font-headline text-[34px] leading-none text-on-surface tabular-nums truncate block">
-                    {snap
-                      ? totalPursePool !== null
-                        ? formatMoney(totalPursePool)
-                        : formatMoney(snap.startingPurse)
-                      : "—"}
+                  <span
+                    className="material-symbols-outlined text-primary text-[38px] shrink-0"
+                    aria-hidden="true"
+                  >
+                    database
                   </span>
-                  <span className="text-label-sm uppercase tracking-[0.14em] text-on-surface-muted block mt-1.5">
-                    {totalPursePool !== null ? "TOTAL PURSE LEFT" : "PURSE PER TEAM"}
-                  </span>
-                </div>
-              </Link>
+                  <div className="min-w-0">
+                    <span className="font-headline text-[34px] leading-none text-on-surface tabular-nums truncate block">
+                      {snap ? (
+                        <D3Odometer
+                          value={totalPursePool !== null ? totalPursePool : snap.startingPurse}
+                          format={formatMoney}
+                        />
+                      ) : (
+                        "—"
+                      )}
+                    </span>
+                    <span className="text-label-sm uppercase tracking-[0.14em] text-on-surface-muted block mt-1.5">
+                      {totalPursePool !== null ? "TOTAL PURSE LEFT" : "PURSE PER TEAM"}
+                    </span>
+                  </div>
+                </Link>
+              </D3Reveal>
             </div>
           </div>
         </section>
@@ -301,62 +334,63 @@ export default function HomePage() {
                 </Link>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {featuredPlayers.map((p) => {
+                {featuredPlayers.map((p, idx) => {
                   const img = resolveMediaUrl(p.photoUrl);
                   const purchase = p.purchases?.[0];
                   const isLive = p.status === "LIVE";
                   const isSold = p.status === "SOLD";
                   return (
-                    <Link
-                      key={p.id}
-                      href={`/players/${p.id}`}
-                      className={`group flex flex-col bg-surface-container-low border rounded-sm overflow-hidden transition-colors duration-state-change hover:border-primary ${
-                        isLive ? "border-primary" : "border-outline"
-                      }`}
-                    >
-                      <div className="relative aspect-[3/4] bg-surface-container-lowest border-b border-outline overflow-hidden flex items-center justify-center">
-                        {img ? (
-                          <img
-                            src={img}
-                            alt={p.name}
-                            className="w-full h-full object-cover object-top"
-                          />
-                        ) : (
-                          <span className="font-headline text-display-md text-outline">
-                            {p.jerseyNo !== null ? `#${p.jerseyNo}` : p.position}
-                          </span>
-                        )}
-                        <span
-                          className={`absolute top-3 left-3 px-2 py-0.5 rounded-sm text-[10px] font-bold uppercase tracking-widest border ${
-                            isLive
-                              ? "bg-primary border-primary text-on-primary"
-                              : isSold
-                              ? "bg-success border-success text-on-success"
-                              : "bg-surface-container-lowest border-outline text-on-surface"
-                          }`}
-                        >
-                          {isSold && purchase
-                            ? `SOLD • ${purchase.team.shortName}`
-                            : p.status === "PENDING"
-                            ? "UPCOMING"
-                            : p.status}
-                        </span>
-                      </div>
-                      <div className="p-4 flex flex-col gap-1 mt-auto">
-                        <span className="text-[10px] text-primary uppercase tracking-[0.16em]">
-                          {POSITION_LABEL[p.position]}
-                        </span>
-                        <h3 className="font-headline text-headline-md text-on-surface uppercase truncate group-hover:text-primary">
-                          {p.name}
-                        </h3>
-                        <div className="border-t border-outline-variant pt-2 mt-1 flex items-center justify-between text-label-sm uppercase tabular-nums">
-                          <span className="text-on-surface-muted">{isSold ? "FINAL" : "BASE"}</span>
-                          <span className="text-on-surface font-semibold">
-                            {formatMoney(isSold && purchase ? purchase.amount : p.basePrice)}
+                    <D3Reveal key={p.id} delay={idx * 55}>
+                      <Link
+                        href={`/players/${p.id}`}
+                        className={`group d3-card-lift flex flex-col h-full bg-surface-container-low border rounded-sm overflow-hidden hover:border-primary ${
+                          isLive ? "border-primary" : "border-outline"
+                        }`}
+                      >
+                        <div className="relative aspect-[3/4] bg-surface-container-lowest border-b border-outline overflow-hidden flex items-center justify-center">
+                          {img ? (
+                            <img
+                              src={img}
+                              alt={p.name}
+                              className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                            />
+                          ) : (
+                            <span className="font-headline text-display-md text-outline">
+                              {p.jerseyNo !== null ? `#${p.jerseyNo}` : p.position}
+                            </span>
+                          )}
+                          <span
+                            className={`absolute top-3 left-3 px-2 py-0.5 rounded-sm text-[10px] font-bold uppercase tracking-widest border ${
+                              isLive
+                                ? "bg-primary border-primary text-on-primary"
+                                : isSold
+                                ? "bg-success border-success text-on-success"
+                                : "bg-surface-container-lowest border-outline text-on-surface"
+                            }`}
+                          >
+                            {isSold && purchase
+                              ? `SOLD • ${purchase.team.shortName}`
+                              : p.status === "PENDING"
+                              ? "UPCOMING"
+                              : p.status}
                           </span>
                         </div>
-                      </div>
-                    </Link>
+                        <div className="p-4 flex flex-col gap-1 mt-auto">
+                          <span className="text-[10px] text-primary uppercase tracking-[0.16em]">
+                            {POSITION_LABEL[p.position]}
+                          </span>
+                          <h3 className="font-headline text-headline-md text-on-surface uppercase truncate group-hover:text-primary transition-colors">
+                            {p.name}
+                          </h3>
+                          <div className="border-t border-outline-variant pt-2 mt-1 flex items-center justify-between text-label-sm uppercase tabular-nums">
+                            <span className="text-on-surface-muted">{isSold ? "FINAL" : "BASE"}</span>
+                            <span className="text-on-surface font-semibold">
+                              {formatMoney(isSold && purchase ? purchase.amount : p.basePrice)}
+                            </span>
+                          </div>
+                        </div>
+                      </Link>
+                    </D3Reveal>
                   );
                 })}
               </div>
@@ -388,44 +422,43 @@ export default function HomePage() {
                       ? Math.max(0, Math.min(100, (team.purse / snap.startingPurse) * 100))
                       : 0;
                   return (
-                    <Link
-                      key={team.id}
-                      href={`/team?teamId=${team.id}`}
-                      className="flex flex-col justify-between bg-[#121215] border border-outline hover:border-primary rounded-sm p-5 gap-4 transition-colors duration-state-change"
-                    >
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <div
-                          className={`w-12 h-12 shrink-0 flex items-center justify-center font-headline text-headline-sm rounded-sm ${
-                            idx === 0
-                              ? "bg-primary text-on-primary"
-                              : "bg-surface-container border border-outline text-on-surface"
-                          }`}
-                        >
-                          {team.shortName.slice(0, 3)}
+                    <D3Reveal key={team.id} delay={idx * 50}>
+                      <Link
+                        href={`/team?teamId=${team.id}`}
+                        className="d3-card-lift flex flex-col justify-between h-full bg-[#121215] border border-outline hover:border-primary rounded-sm p-5 gap-4"
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <div
+                            className={`w-12 h-12 shrink-0 flex items-center justify-center font-headline text-headline-sm rounded-sm ${
+                              idx === 0
+                                ? "bg-primary text-on-primary"
+                                : "bg-surface-container border border-outline text-on-surface"
+                            }`}
+                          >
+                            {team.shortName.slice(0, 3)}
+                          </div>
+                          <div className="min-w-0">
+                            <h3 className="font-headline text-headline-sm text-on-surface uppercase truncate">
+                              {team.name}
+                            </h3>
+                            <p className="text-body-sm text-on-surface-muted truncate">
+                              Captain: {captain}
+                            </p>
+                          </div>
                         </div>
-                        <div className="min-w-0">
-                          <h3 className="font-headline text-headline-sm text-on-surface uppercase truncate">
-                            {team.name}
-                          </h3>
-                          <p className="text-body-sm text-on-surface-muted truncate">
-                            Captain: {captain}
-                          </p>
+                        <div className="flex flex-col gap-2">
+                          <D3ProgressBar ratio={pct / 100} className="h-1.5" />
+                          <div className="flex items-center justify-between text-label-sm uppercase tabular-nums">
+                            <span className="text-primary font-semibold">
+                              {formatMoney(team.purse)} LEFT
+                            </span>
+                            <span className="text-on-surface-muted">
+                              {slots} / {snap?.squadLimit ?? 8} SLOTS
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <div className="h-1.5 w-full bg-surface-container-highest">
-                          <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
-                        </div>
-                        <div className="flex items-center justify-between text-label-sm uppercase tabular-nums">
-                          <span className="text-primary font-semibold">
-                            {formatMoney(team.purse)} LEFT
-                          </span>
-                          <span className="text-on-surface-muted">
-                            {slots} / {snap?.squadLimit ?? 8} SLOTS
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
+                      </Link>
+                    </D3Reveal>
                   );
                 })}
               </div>

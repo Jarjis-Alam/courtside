@@ -39,4 +39,220 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+}
+
+/* ========================================================================== */
+/*  D3 Motion Pro — Broadcast Physics & Transition System                     */
+/* ========================================================================== */
+:root {
+  --d3-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --d3-ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --d3-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --d3-dur-fast: 160ms;
+  --d3-dur-base: 320ms;
+  --d3-dur-enter: 460ms;
+}
+
+/* Route / page entrance */
+@keyframes d3-page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.d3-page-enter {
+  animation: d3-page-in var(--d3-dur-enter) var(--d3-ease-soft) both;
+}
+
+/* Scroll / mount staggered reveal */
+.d3-reveal {
+  opacity: 0;
+  transform: translate3d(0, var(--d3-y, 14px), 0) scale(var(--d3-scale, 0.992));
+  transition:
+    opacity 420ms var(--d3-ease-expo) var(--d3-delay, 0ms),
+    transform 520ms var(--d3-ease-soft) var(--d3-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.d3-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Live bid odometer pop */
+@keyframes d3-bid-pop {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.065);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.d3-bid-pop {
+  animation: d3-bid-pop 280ms var(--d3-ease-spring);
+  transform-origin: left center;
+}
+
+/* Broadcast radar pulse ring */
+@keyframes d3-radar {
+  0% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.d3-radar-ring {
+  animation: d3-radar 1.7s var(--d3-ease-expo) infinite;
+}
+
+/* Subtle diagonal specular shimmer for loading / live activity */
+@keyframes d3-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.d3-shimmer {
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.02) 30%,
+    rgba(255, 255, 255, 0.07) 50%,
+    rgba(255, 255, 255, 0.02) 70%
+  );
+  background-size: 200% 100%;
+  animation: d3-shimmer 1.6s linear infinite;
+}
+
+/* SOLD / UNSOLD crisp broadcast stamp reveal */
+@keyframes d3-stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.18) translate3d(0, -4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.d3-sold-stamp {
+  animation: d3-stamp-in 320ms var(--d3-ease-spring) both;
+}
+
+/* Urgent countdown subtle pulse (<= 5s) */
+@keyframes d3-urgent-tick {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+.d3-urgent-pulse {
+  animation: d3-urgent-tick 900ms var(--d3-ease-soft) infinite;
+}
+
+/* New bid history row entrance */
+@keyframes d3-row-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-6px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.d3-row-enter {
+  animation: d3-row-in 260ms var(--d3-ease-soft) both;
+}
+
+/* Restrained editorial card hover */
+.d3-card-lift {
+  transition:
+    transform 240ms var(--d3-ease-soft),
+    border-color 200ms var(--d3-ease-soft),
+    background-color 200ms var(--d3-ease-soft);
+}
+
+.d3-card-lift:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+/* Tactile button press */
+.d3-press {
+  transition:
+    transform 160ms var(--d3-ease-soft),
+    background-color 160ms var(--d3-ease-soft),
+    border-color 160ms var(--d3-ease-soft),
+    color 160ms var(--d3-ease-soft);
+}
+
+.d3-press:active {
+  transform: translate3d(0, 1px, 0) scale(0.985);
+}
+
+/* Spring-settled progress bar fill */
+.d3-bar-fill {
+  transition: transform 520ms var(--d3-ease-soft);
+  will-change: transform;
+}
+
+/* Modal / sheet reveal */
+@keyframes d3-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.d3-modal-enter {
+  animation: d3-modal-in 240ms var(--d3-ease-soft) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d3-page-enter,
+  .d3-reveal,
+  .d3-bid-pop,
+  .d3-radar-ring,
+  .d3-shimmer,
+  .d3-sold-stamp,
+  .d3-urgent-pulse,
+  .d3-row-enter,
+  .d3-modal-enter {
+    animation: none !important;
+    transition: none !important;
+  }
+  .d3-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .d3-card-lift:hover,
+  .d3-press:active {
+    transform: none !important;
+  }
 }

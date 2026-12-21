@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import BroadcastHeader from "@/components/BroadcastHeader";
 import BroadcastFooter from "@/components/BroadcastFooter";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import { D3Reveal } from "@/components/D3Motion";
 import {
   AUCTION_ID,
   POSITION_LABEL,
@@ -65,13 +66,14 @@ export default function PlayerDetailPage() {
         )}
 
         {loading ? (
-          <div className="h-96 border border-outline bg-[#121215] rounded-sm" />
+          <div className="h-96 border border-outline bg-[#121215] rounded-sm d3-shimmer" />
         ) : !player ? (
           <div className="border border-outline bg-[#121215] p-gutter-xl rounded-sm text-center text-on-surface-muted">
             Player not found.
           </div>
         ) : (
           <>
+            <D3Reveal delay={0} y={14}>
             <section className="bg-[#121215] border border-primary/60 rounded-sm grid grid-cols-1 md:grid-cols-12 overflow-hidden">
               <div className="md:col-span-5 bg-[#0A0A0C] border-b md:border-b-0 md:border-r border-outline relative min-h-[340px] flex items-center justify-center overflow-hidden">
                 {img ? (
@@ -186,8 +188,10 @@ export default function PlayerDetailPage() {
                 )}
               </div>
             </section>
+            </D3Reveal>
 
             {/* Bid History */}
+            <D3Reveal delay={80} y={14}>
             <section className="bg-[#121215] border border-primary/50 rounded-sm overflow-hidden">
               <div className="px-4 py-2.5 border-b border-outline flex items-center justify-between bg-[#0F0F12]">
                 <div className="flex items-center gap-2">
@@ -211,7 +215,7 @@ export default function PlayerDetailPage() {
                   player.bids.map((b, idx) => (
                     <div
                       key={b.id}
-                      className={`px-4 py-3 flex items-center justify-between ${
+                      className={`d3-row-enter px-4 py-3 flex items-center justify-between ${
                         idx === 0 ? "bg-surface-container" : ""
                       }`}
                     >
@@ -242,6 +246,7 @@ export default function PlayerDetailPage() {
                 )}
               </div>
             </section>
+            </D3Reveal>
           </>
         )}
       </main>

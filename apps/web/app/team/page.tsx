@@ -6,6 +6,7 @@ import { io, Socket } from "socket.io-client";
 import BroadcastHeader from "@/components/BroadcastHeader";
 import BroadcastFooter from "@/components/BroadcastFooter";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import { D3LiveDot, D3Odometer, D3Reveal } from "@/components/D3Motion";
 import {
   AUCTION_ID,
   AuctionSnapshot,
@@ -178,7 +179,7 @@ function TeamDashboardInner() {
         )}
 
         {loading ? (
-          <div className="h-64 bg-[#121215] border border-outline rounded-sm" />
+          <div className="h-64 bg-[#121215] border border-outline rounded-sm d3-shimmer" />
         ) : !detail || !team || !auction ? (
           <section className="relative overflow-hidden border border-outline bg-[#0F0F12] rounded-sm min-h-[300px] flex flex-col items-center justify-center p-8 text-center">
             <img
@@ -209,61 +210,69 @@ function TeamDashboardInner() {
           <>
             {/* 4 Orange-Bordered KPI Cards */}
             <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
-                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
-                  database
-                </span>
-                <div className="min-w-0">
-                  <span className="font-headline text-[34px] leading-none text-primary tabular-nums block truncate">
-                    {formatMoney(team.purse)}
+              <D3Reveal delay={0}>
+                <div className="d3-card-lift bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4 h-full">
+                  <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                    database
                   </span>
-                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
-                    REMAINING PURSE
-                  </span>
+                  <div className="min-w-0">
+                    <span className="font-headline text-[34px] leading-none text-primary tabular-nums block truncate">
+                      <D3Odometer value={team.purse} format={formatMoney} />
+                    </span>
+                    <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                      REMAINING PURSE
+                    </span>
+                  </div>
                 </div>
-              </div>
+              </D3Reveal>
 
-              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
-                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
-                  payments
-                </span>
-                <div className="min-w-0">
-                  <span className="font-headline text-[34px] leading-none text-on-surface tabular-nums block truncate">
-                    {formatMoney(detail.totalSpent)}
+              <D3Reveal delay={55}>
+                <div className="d3-card-lift bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4 h-full">
+                  <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                    payments
                   </span>
-                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
-                    TOTAL SPENT
-                  </span>
+                  <div className="min-w-0">
+                    <span className="font-headline text-[34px] leading-none text-on-surface tabular-nums block truncate">
+                      <D3Odometer value={detail.totalSpent} format={formatMoney} />
+                    </span>
+                    <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                      TOTAL SPENT
+                    </span>
+                  </div>
                 </div>
-              </div>
+              </D3Reveal>
 
-              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
-                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
-                  gavel
-                </span>
-                <div className="min-w-0">
-                  <span className="font-headline text-[34px] leading-none text-on-surface tabular-nums block truncate">
-                    {formatMoney(detail.maxLegalBid ?? team.purse)}
+              <D3Reveal delay={110}>
+                <div className="d3-card-lift bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4 h-full">
+                  <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                    gavel
                   </span>
-                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
-                    MAX LEGAL BID
-                  </span>
+                  <div className="min-w-0">
+                    <span className="font-headline text-[34px] leading-none text-on-surface tabular-nums block truncate">
+                      <D3Odometer value={detail.maxLegalBid ?? team.purse} format={formatMoney} />
+                    </span>
+                    <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                      MAX LEGAL BID
+                    </span>
+                  </div>
                 </div>
-              </div>
+              </D3Reveal>
 
-              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
-                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
-                  groups
-                </span>
-                <div className="min-w-0">
-                  <span className="font-headline text-[34px] leading-none text-on-surface tabular-nums block">
-                    {filledCount} / {squadLimit}
+              <D3Reveal delay={165}>
+                <div className="d3-card-lift bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4 h-full">
+                  <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                    groups
                   </span>
-                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
-                    ROSTER SLOTS
-                  </span>
+                  <div className="min-w-0">
+                    <span className="font-headline text-[34px] leading-none text-on-surface tabular-nums block">
+                      {filledCount} / {squadLimit}
+                    </span>
+                    <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                      ROSTER SLOTS
+                    </span>
+                  </div>
                 </div>
-              </div>
+              </D3Reveal>
             </section>
 
             {/* Position-Wise Squad Composition */}
@@ -442,8 +451,9 @@ function TeamDashboardInner() {
                   <h2 className="font-headline italic text-headline-sm text-on-surface uppercase tracking-wider">
                     TEAM BIDDING HISTORY
                   </h2>
-                  <span className="px-2 py-0.5 bg-[#0A0A0C] border border-primary/50 text-[10px] uppercase text-primary font-bold">
-                    LIVE • {auction.status}
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#0A0A0C] border border-primary/50 text-[10px] uppercase text-primary font-bold">
+                    <D3LiveDot active={auction.status === "LIVE"} />
+                    <span>LIVE • {auction.status}</span>
                   </span>
                 </div>
                 <span className="text-[10px] text-on-surface-muted uppercase tabular-nums">

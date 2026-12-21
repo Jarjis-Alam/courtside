@@ -5,6 +5,7 @@ import { io, Socket } from "socket.io-client";
 import BroadcastHeader from "@/components/BroadcastHeader";
 import BroadcastFooter from "@/components/BroadcastFooter";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import { D3LiveDot, D3Odometer, D3Reveal } from "@/components/D3Motion";
 import {
   AUCTION_ID,
   AuctionSnapshot,
@@ -102,12 +103,7 @@ export default function PlayerCataloguePage() {
         rightSlot={
           <div className="flex items-center gap-2.5">
             <div className="hidden sm:flex items-center gap-2 border border-outline bg-[#121215] px-3 py-1.5 rounded-sm">
-              <span
-                className={`w-2 h-2 inline-block ${
-                  statusText === "LIVE" ? "bg-primary" : "bg-on-surface-muted"
-                }`}
-                aria-hidden="true"
-              />
+              <D3LiveDot active={statusText === "LIVE"} />
               <span className="text-label-sm font-label text-on-surface uppercase tabular-nums">
                 {statusText}
               </span>
@@ -160,73 +156,81 @@ export default function PlayerCataloguePage() {
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 md:px-gutter-xl py-6 md:py-8 flex flex-col gap-6 pb-24 md:pb-10">
         {/* 4 Orange-Bordered KPI Cards */}
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
-            <span
-              className="material-symbols-outlined text-primary text-[34px] shrink-0"
-              aria-hidden="true"
-            >
-              groups
-            </span>
-            <div className="min-w-0">
-              <span className="font-headline text-[38px] leading-none text-on-surface tabular-nums block">
-                {players.length}
+          <D3Reveal delay={0}>
+            <div className="d3-card-lift bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4 h-full">
+              <span
+                className="material-symbols-outlined text-primary text-[34px] shrink-0"
+                aria-hidden="true"
+              >
+                groups
               </span>
-              <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
-                TOTAL PLAYERS
-              </span>
+              <div className="min-w-0">
+                <span className="font-headline text-[38px] leading-none text-on-surface tabular-nums block">
+                  <D3Odometer value={players.length} />
+                </span>
+                <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                  TOTAL PLAYERS
+                </span>
+              </div>
             </div>
-          </div>
+          </D3Reveal>
 
-          <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
-            <span
-              className="material-symbols-outlined text-primary text-[34px] shrink-0"
-              aria-hidden="true"
-            >
-              checkroom
-            </span>
-            <div className="min-w-0">
-              <span className="font-headline text-[38px] leading-none text-on-surface tabular-nums block">
-                {distinctPositions}
+          <D3Reveal delay={55}>
+            <div className="d3-card-lift bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4 h-full">
+              <span
+                className="material-symbols-outlined text-primary text-[34px] shrink-0"
+                aria-hidden="true"
+              >
+                checkroom
               </span>
-              <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
-                POSITIONS
-              </span>
+              <div className="min-w-0">
+                <span className="font-headline text-[38px] leading-none text-on-surface tabular-nums block">
+                  <D3Odometer value={distinctPositions} />
+                </span>
+                <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                  POSITIONS
+                </span>
+              </div>
             </div>
-          </div>
+          </D3Reveal>
 
-          <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
-            <span
-              className="material-symbols-outlined text-primary text-[34px] shrink-0"
-              aria-hidden="true"
-            >
-              layers
-            </span>
-            <div className="min-w-0">
-              <span className="font-headline text-[38px] leading-none text-on-surface tabular-nums block">
-                {upcomingCount}
+          <D3Reveal delay={110}>
+            <div className="d3-card-lift bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4 h-full">
+              <span
+                className="material-symbols-outlined text-primary text-[34px] shrink-0"
+                aria-hidden="true"
+              >
+                layers
               </span>
-              <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
-                UPCOMING
-              </span>
+              <div className="min-w-0">
+                <span className="font-headline text-[38px] leading-none text-on-surface tabular-nums block">
+                  <D3Odometer value={upcomingCount} />
+                </span>
+                <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                  UPCOMING
+                </span>
+              </div>
             </div>
-          </div>
+          </D3Reveal>
 
-          <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
-            <span
-              className="material-symbols-outlined text-primary text-[34px] shrink-0"
-              aria-hidden="true"
-            >
-              shield
-            </span>
-            <div className="min-w-0">
-              <span className="font-headline text-[38px] leading-none text-on-surface tabular-nums block">
-                {snap?.teams.length ?? 0}
+          <D3Reveal delay={165}>
+            <div className="d3-card-lift bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4 h-full">
+              <span
+                className="material-symbols-outlined text-primary text-[34px] shrink-0"
+                aria-hidden="true"
+              >
+                shield
               </span>
-              <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
-                TEAMS REGISTERED
-              </span>
+              <div className="min-w-0">
+                <span className="font-headline text-[38px] leading-none text-on-surface tabular-nums block">
+                  <D3Odometer value={snap?.teams.length ?? 0} />
+                </span>
+                <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                  TEAMS REGISTERED
+                </span>
+              </div>
             </div>
-          </div>
+          </D3Reveal>
         </section>
 
         {/* Search & Dropdown Filter Bar */}
@@ -305,7 +309,7 @@ export default function PlayerCataloguePage() {
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-80 bg-[#121215] border border-outline rounded-sm"
+                className="h-80 bg-[#121215] border border-outline rounded-sm d3-shimmer"
               />
             ))}
           </div>
@@ -358,7 +362,7 @@ export default function PlayerCataloguePage() {
           </section>
         ) : (
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch">
-            {filtered.map((p) => {
+            {filtered.map((p, idx) => {
               const img = resolveMediaUrl(p.photoUrl);
               const purchase = p.purchases?.[0];
               const isLive = p.status === "LIVE";
@@ -366,66 +370,67 @@ export default function PlayerCataloguePage() {
               const isUnsold = p.status === "UNSOLD";
 
               return (
-                <Link
-                  key={p.id}
-                  href={`/players/${p.id}`}
-                  className={`group bg-[#121215] border rounded-sm overflow-hidden flex flex-col h-full transition-colors duration-state-change hover:border-primary ${
-                    isLive ? "border-primary" : "border-outline"
-                  }`}
-                >
-                  <div className="aspect-[3/4] bg-[#0A0A0C] border-b border-outline relative overflow-hidden flex items-center justify-center">
-                    {img ? (
-                      <img
-                        src={img}
-                        alt={p.name}
-                        className="w-full h-full object-cover object-top"
-                      />
-                    ) : (
-                      <span className="material-symbols-outlined text-display-md text-outline">
-                        person
-                      </span>
-                    )}
+                <D3Reveal key={p.id} delay={Math.min(idx, 7) * 40}>
+                  <Link
+                    href={`/players/${p.id}`}
+                    className={`group d3-card-lift bg-[#121215] border rounded-sm overflow-hidden flex flex-col h-full hover:border-primary ${
+                      isLive ? "border-primary" : "border-outline"
+                    }`}
+                  >
+                    <div className="aspect-[3/4] bg-[#0A0A0C] border-b border-outline relative overflow-hidden flex items-center justify-center">
+                      {img ? (
+                        <img
+                          src={img}
+                          alt={p.name}
+                          className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        <span className="material-symbols-outlined text-display-md text-outline">
+                          person
+                        </span>
+                      )}
 
-                    <span
-                      className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded-sm uppercase font-label text-[10px] font-bold tracking-widest border ${
-                        isLive
-                          ? "bg-primary border-primary text-on-primary"
-                          : isSold
-                          ? "bg-success border-success text-on-success"
-                          : isUnsold
-                          ? "bg-surface-container-highest border-outline text-on-surface-muted"
-                          : "bg-[#0A0A0C]/90 border-outline text-on-surface"
-                      }`}
-                    >
-                      {isSold && purchase
-                        ? `SOLD • ${purchase.team.shortName}`
-                        : p.status === "PENDING"
-                        ? "UPCOMING"
-                        : p.status}
-                    </span>
-
-                    {p.jerseyNo !== null && (
-                      <span className="absolute bottom-1.5 right-2.5 font-headline text-[38px] leading-none text-on-surface/90 tabular-nums">
-                        #{p.jerseyNo}
+                      <span
+                        className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded-sm uppercase font-label text-[10px] font-bold tracking-widest border ${
+                          isLive
+                            ? "bg-primary border-primary text-on-primary"
+                            : isSold
+                            ? "bg-success border-success text-on-success"
+                            : isUnsold
+                            ? "bg-surface-container-highest border-outline text-on-surface-muted"
+                            : "bg-[#0A0A0C]/90 border-outline text-on-surface"
+                        }`}
+                      >
+                        {isSold && purchase
+                          ? `SOLD • ${purchase.team.shortName}`
+                          : p.status === "PENDING"
+                          ? "UPCOMING"
+                          : p.status}
                       </span>
-                    )}
-                  </div>
 
-                  <div className="p-4 flex flex-col gap-1.5 mt-auto">
-                    <span className="text-[10px] text-primary uppercase tracking-[0.16em]">
-                      {POSITION_LABEL[p.position]}
-                    </span>
-                    <h2 className="font-headline text-headline-md text-on-surface uppercase truncate group-hover:text-primary transition-colors">
-                      {p.name}
-                    </h2>
-                    <div className="border-t border-outline-variant pt-2 mt-1 flex items-center justify-between text-label-sm uppercase tabular-nums">
-                      <span className="text-on-surface-muted">{isSold ? "FINAL" : "BASE"}</span>
-                      <span className="text-on-surface font-semibold">
-                        {formatMoney(isSold && purchase ? purchase.amount : p.basePrice)}
-                      </span>
+                      {p.jerseyNo !== null && (
+                        <span className="absolute bottom-1.5 right-2.5 font-headline text-[38px] leading-none text-on-surface/90 tabular-nums">
+                          #{p.jerseyNo}
+                        </span>
+                      )}
                     </div>
-                  </div>
-                </Link>
+
+                    <div className="p-4 flex flex-col gap-1.5 mt-auto">
+                      <span className="text-[10px] text-primary uppercase tracking-[0.16em]">
+                        {POSITION_LABEL[p.position]}
+                      </span>
+                      <h2 className="font-headline text-headline-md text-on-surface uppercase truncate group-hover:text-primary transition-colors">
+                        {p.name}
+                      </h2>
+                      <div className="border-t border-outline-variant pt-2 mt-1 flex items-center justify-between text-label-sm uppercase tabular-nums">
+                        <span className="text-on-surface-muted">{isSold ? "FINAL" : "BASE"}</span>
+                        <span className="text-on-surface font-semibold">
+                          {formatMoney(isSold && purchase ? purchase.amount : p.basePrice)}
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                </D3Reveal>
               );
             })}
           </section>

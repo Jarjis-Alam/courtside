@@ -5,6 +5,7 @@ import { io, Socket } from "socket.io-client";
 import BroadcastHeader from "@/components/BroadcastHeader";
 import BroadcastFooter from "@/components/BroadcastFooter";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import { D3LiveDot, D3Odometer, D3Reveal } from "@/components/D3Motion";
 import {
   AUCTION_ID,
   AuctionSnapshot,
@@ -289,12 +290,7 @@ export default function LiveAuctionRoomPage() {
         rightSlot={
           <div className="flex items-center gap-2.5">
             <div className="hidden sm:flex items-center gap-2 border border-outline bg-[#121215] px-3 py-1.5 rounded-sm">
-              <span
-                className={`w-2 h-2 inline-block ${
-                  snap?.status === "LIVE" ? "bg-primary" : "bg-on-surface-muted"
-                }`}
-                aria-hidden="true"
-              />
+              <D3LiveDot active={snap?.status === "LIVE"} />
               <span className="text-label-sm font-label text-on-surface uppercase tabular-nums">
                 {lotText}
               </span>
@@ -328,15 +324,9 @@ export default function LiveAuctionRoomPage() {
       <div className="bg-[#0F0F12] border-b border-outline">
         <div className="max-w-[1440px] mx-auto px-3 md:px-gutter-xl py-2 flex items-center justify-between gap-2 md:gap-gutter-md">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span
-              className={`w-2 h-2 inline-block shrink-0 ${
-                statusBadge === "LIVE"
-                  ? "bg-primary"
-                  : statusBadge === "SOLD"
-                  ? "bg-success"
-                  : "bg-primary/70"
-              }`}
-              aria-hidden="true"
+            <D3LiveDot
+              active={statusBadge === "LIVE"}
+              color={statusBadge === "SOLD" ? "bg-success" : "bg-primary"}
             />
             <span className="hidden sm:inline text-label-sm text-on-surface-muted uppercase tracking-wider shrink-0">
               BROADCAST STATE:
@@ -346,7 +336,9 @@ export default function LiveAuctionRoomPage() {
                 statusBadge === "LIVE"
                   ? "bg-primary border-primary text-on-primary"
                   : statusBadge === "SOLD"
-                  ? "bg-success border-success text-on-success"
+                  ? "d3-sold-stamp bg-success border-success text-on-success"
+                  : statusBadge === "UNSOLD"
+                  ? "d3-sold-stamp bg-surface-container-highest border-outline text-on-surface"
                   : "bg-surface-container-highest border-outline text-on-surface"
               }`}
             >
@@ -380,7 +372,7 @@ export default function LiveAuctionRoomPage() {
 
       {/* Inline Captain Sign-In Bar */}
       {showSignIn && !user && (
-        <div className="bg-[#121215] border-b border-primary">
+        <div className="d3-modal-enter bg-[#121215] border-b border-primary">
           <form
             onSubmit={handleLogin}
             className="max-w-[1440px] mx-auto px-4 md:px-gutter-xl py-4 flex flex-wrap items-end gap-gutter-md"
@@ -496,18 +488,20 @@ export default function LiveAuctionRoomPage() {
                     {!current && lastClosed?.status === "SOLD" ? "FINAL PRICE" : "HIGHEST BID"}
                   </span>
                   <span className="font-headline text-[28px] leading-none text-primary tabular-nums block mt-0.5">
-                    {current
-                      ? formatMoney(displayBid)
-                      : lastClosed?.status === "SOLD"
-                      ? formatMoney(lastClosed.amount)
-                      : "—"}
+                    {current ? (
+                      <D3Odometer value={displayBid} format={formatMoney} preset="pop" popOnChange />
+                    ) : lastClosed?.status === "SOLD" ? (
+                      formatMoney(lastClosed.amount)
+                    ) : (
+                      "—"
+                    )}
                   </span>
                 </div>
-                <div className="bg-[#0A0A0C] border border-primary/50 px-2.5 py-2 rounded-sm flex items-baseline justify-between">
+                <div className={`bg-[#0A0A0C] border px-2.5 py-2 rounded-sm flex items-baseline justify-between transition-colors ${current && seconds > 0 && seconds <= 5 ? "border-error" : "border-primary/50"}`}>
                   <span className="text-[10px] text-on-surface-muted uppercase">CLOCK</span>
                   <span
                     className={`font-headline text-[26px] leading-none tabular-nums ${
-                      current && seconds > 0 && seconds <= 5 ? "text-error" : "text-on-surface"
+                      current && seconds > 0 && seconds <= 5 ? "text-error d3-urgent-pulse" : "text-on-surface"
                     }`}
                   >
                     00:{String(seconds).padStart(2, "0")}
@@ -545,7 +539,7 @@ export default function LiveAuctionRoomPage() {
               type="button"
               disabled={!canBid && Boolean(user)}
               onClick={() => (user ? placeBid(undefined) : setShowSignIn(true))}
-              className="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary px-4 py-3 rounded-sm uppercase tracking-wider font-label font-bold disabled:opacity-40"
+              className="d3-press w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary px-4 py-3 rounded-sm uppercase tracking-wider font-label font-bold disabled:opacity-40"
             >
               <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                 gavel
@@ -562,7 +556,7 @@ export default function LiveAuctionRoomPage() {
                   type="button"
                   disabled={!canBid}
                   onClick={() => placeBid(step)}
-                  className="bg-[#0A0A0C] border border-outline text-on-surface py-2 rounded-sm font-label text-label-sm uppercase tabular-nums disabled:opacity-40"
+                  className="d3-press bg-[#0A0A0C] border border-outline text-on-surface py-2 rounded-sm font-label text-label-sm uppercase tabular-nums disabled:opacity-40"
                 >
                   +{step.toLocaleString("en-US")} CR
                 </button>
@@ -679,16 +673,18 @@ export default function LiveAuctionRoomPage() {
                       : "CURRENT HIGHEST BID"}
                   </span>
                   <span className="font-headline text-[34px] leading-tight text-on-surface tabular-nums block truncate">
-                    {current
-                      ? formatMoney(displayBid)
-                      : lastClosed?.status === "SOLD"
-                      ? formatMoney(lastClosed.amount)
-                      : "—"}
+                    {current ? (
+                      <D3Odometer value={displayBid} format={formatMoney} preset="pop" popOnChange />
+                    ) : lastClosed?.status === "SOLD" ? (
+                      formatMoney(lastClosed.amount)
+                    ) : (
+                      "—"
+                    )}
                   </span>
                 </div>
               </div>
 
-              <div className="bg-[#0A0A0C] border border-primary/60 px-4 py-3.5 rounded-sm flex items-center gap-3">
+              <div className={`bg-[#0A0A0C] border px-4 py-3.5 rounded-sm flex items-center gap-3 transition-colors ${current && seconds > 0 && seconds <= 5 ? "border-error" : "border-primary/60"}`}>
                 <span className="material-symbols-outlined text-primary text-[30px] shrink-0">
                   timer
                 </span>
@@ -699,7 +695,7 @@ export default function LiveAuctionRoomPage() {
                   <div className="flex items-baseline gap-1.5">
                     <span
                       className={`font-headline text-[34px] leading-tight tabular-nums ${
-                        current && seconds > 0 && seconds <= 5 ? "text-error" : "text-on-surface"
+                        current && seconds > 0 && seconds <= 5 ? "text-error d3-urgent-pulse" : "text-on-surface"
                       }`}
                     >
                       00:{String(seconds).padStart(2, "0")}
@@ -740,7 +736,7 @@ export default function LiveAuctionRoomPage() {
                 type="button"
                 disabled={!canBid && Boolean(user)}
                 onClick={() => (user ? placeBid(undefined) : setShowSignIn(true))}
-                className="w-full inline-flex items-center justify-center gap-2.5 bg-primary text-on-primary px-6 py-3.5 rounded-sm uppercase tracking-wider font-label font-bold transition-colors duration-state-change hover:bg-burnt-orange hover:text-on-primary-container disabled:opacity-40 disabled:cursor-not-allowed"
+                className="d3-press w-full inline-flex items-center justify-center gap-2.5 bg-primary text-on-primary px-6 py-3.5 rounded-sm uppercase tracking-wider font-label font-bold hover:bg-burnt-orange hover:text-on-primary-container disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
                   gavel
@@ -757,7 +753,7 @@ export default function LiveAuctionRoomPage() {
                     type="button"
                     disabled={!canBid}
                     onClick={() => placeBid(step)}
-                    className="bg-[#0A0A0C] hover:border-primary border border-outline text-on-surface py-2.5 rounded-sm font-label text-label-md font-bold uppercase tabular-nums transition-colors duration-state-change disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="d3-press bg-[#0A0A0C] hover:border-primary border border-outline text-on-surface py-2.5 rounded-sm font-label text-label-md font-bold uppercase tabular-nums disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     +{step.toLocaleString("en-US")} CR
                   </button>
@@ -900,6 +896,7 @@ export default function LiveAuctionRoomPage() {
         </div>
 
         {/* FULL-WIDTH: Recent Bid History */}
+        <D3Reveal delay={60}>
         <section className="border border-primary/50 bg-[#121215] rounded-sm overflow-hidden">
           <div className="px-4 py-2.5 border-b border-outline bg-[#0F0F12] flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -927,7 +924,7 @@ export default function LiveAuctionRoomPage() {
               {snap.recentBids.map((b, idx) => (
                 <div
                   key={b.id}
-                  className={`px-4 py-2.5 flex items-center justify-between ${
+                  className={`d3-row-enter px-4 py-2.5 flex items-center justify-between transition-colors ${
                     idx === 0 ? "bg-surface-container" : ""
                   }`}
                 >
@@ -962,6 +959,7 @@ export default function LiveAuctionRoomPage() {
             </div>
           )}
         </section>
+        </D3Reveal>
       </main>
 
       {/* Sticky Mobile Bid Bar */}
@@ -975,14 +973,14 @@ export default function LiveAuctionRoomPage() {
               </span>
             </span>
             <span className="font-headline text-headline-sm text-primary tabular-nums truncate block">
-              {formatMoney(displayBid)}
+              <D3Odometer value={displayBid} format={formatMoney} preset="pop" popOnChange />
             </span>
           </div>
           <button
             type="button"
             disabled={!canBid && Boolean(user)}
             onClick={() => (user ? placeBid(undefined) : setShowSignIn(true))}
-            className="shrink-0 bg-primary text-on-primary px-4 py-2 rounded-sm font-headline text-headline-sm uppercase tracking-wider tabular-nums disabled:opacity-40"
+            className="d3-press shrink-0 bg-primary text-on-primary px-4 py-2 rounded-sm font-headline text-headline-sm uppercase tracking-wider tabular-nums disabled:opacity-40"
           >
             {!user
               ? "SIGN IN TO BID"

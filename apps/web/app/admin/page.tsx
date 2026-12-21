@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import BroadcastHeader from "@/components/BroadcastHeader";
 import BroadcastFooter from "@/components/BroadcastFooter";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import { D3LiveDot, D3Odometer, D3Reveal } from "@/components/D3Motion";
 import {
   API,
   AUCTION_ID,
@@ -171,12 +172,7 @@ export default function Admin() {
         rightSlot={
           <div className="flex items-center gap-2.5">
             <div className="hidden sm:flex items-center gap-2 border border-primary/70 bg-[#121215] px-3 py-1.5 rounded-sm">
-              <span
-                className={`w-2 h-2 inline-block ${
-                  snap?.status === "LIVE" ? "bg-primary" : "bg-on-surface-muted"
-                }`}
-                aria-hidden="true"
-              />
+              <D3LiveDot active={snap?.status === "LIVE"} />
               <span className="text-label-sm font-label text-primary uppercase tabular-nums">
                 {snap?.status || "OFFLINE"}
               </span>
@@ -282,7 +278,7 @@ export default function Admin() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full bg-primary text-on-primary hover:bg-burnt-orange hover:text-on-primary-container py-3 rounded-sm uppercase font-label text-label-md font-bold disabled:opacity-50"
+              className="d3-press w-full bg-primary text-on-primary hover:bg-burnt-orange hover:text-on-primary-container py-3 rounded-sm uppercase font-label text-label-md font-bold disabled:opacity-50"
             >
               {busy ? "VERIFYING…" : "SIGN IN"}
             </button>
@@ -421,42 +417,50 @@ export default function Admin() {
             </nav>
 
             {tab === "control" && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div key="control" className="d3-page-enter grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 {/* Summary KPI Column (4 cols) */}
                 <div className="lg:col-span-4 flex flex-col gap-4">
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="bg-[#121215] border border-primary/70 px-4 py-3.5 rounded-sm">
-                      <span className="text-[10px] text-on-surface-muted uppercase tracking-wider block">
-                        TOTAL POOL
-                      </span>
-                      <span className="font-headline text-[36px] leading-none text-on-surface tabular-nums mt-1 block">
-                        {players.length}
-                      </span>
-                    </div>
-                    <div className="bg-[#121215] border border-primary/70 px-4 py-3.5 rounded-sm">
-                      <span className="text-[10px] text-on-surface-muted uppercase tracking-wider block">
-                        SOLD
-                      </span>
-                      <span className="font-headline text-[36px] leading-none text-success tabular-nums mt-1 block">
-                        {soldPlayers.length}
-                      </span>
-                    </div>
-                    <div className="bg-[#121215] border border-primary/70 px-4 py-3.5 rounded-sm">
-                      <span className="text-[10px] text-on-surface-muted uppercase tracking-wider block">
-                        PENDING
-                      </span>
-                      <span className="font-headline text-[36px] leading-none text-primary tabular-nums mt-1 block">
-                        {pendingPlayers.length}
-                      </span>
-                    </div>
-                    <div className="bg-[#121215] border border-primary/70 px-4 py-3.5 rounded-sm">
-                      <span className="text-[10px] text-on-surface-muted uppercase tracking-wider block">
-                        CLUBS
-                      </span>
-                      <span className="font-headline text-[36px] leading-none text-on-surface tabular-nums mt-1 block">
-                        {teams.length}
-                      </span>
-                    </div>
+                    <D3Reveal delay={0}>
+                      <div className="d3-card-lift bg-[#121215] border border-primary/70 px-4 py-3.5 rounded-sm h-full">
+                        <span className="text-[10px] text-on-surface-muted uppercase tracking-wider block">
+                          TOTAL POOL
+                        </span>
+                        <span className="font-headline text-[36px] leading-none text-on-surface tabular-nums mt-1 block">
+                          <D3Odometer value={players.length} />
+                        </span>
+                      </div>
+                    </D3Reveal>
+                    <D3Reveal delay={45}>
+                      <div className="d3-card-lift bg-[#121215] border border-primary/70 px-4 py-3.5 rounded-sm h-full">
+                        <span className="text-[10px] text-on-surface-muted uppercase tracking-wider block">
+                          SOLD
+                        </span>
+                        <span className="font-headline text-[36px] leading-none text-success tabular-nums mt-1 block">
+                          <D3Odometer value={soldPlayers.length} />
+                        </span>
+                      </div>
+                    </D3Reveal>
+                    <D3Reveal delay={90}>
+                      <div className="d3-card-lift bg-[#121215] border border-primary/70 px-4 py-3.5 rounded-sm h-full">
+                        <span className="text-[10px] text-on-surface-muted uppercase tracking-wider block">
+                          PENDING
+                        </span>
+                        <span className="font-headline text-[36px] leading-none text-primary tabular-nums mt-1 block">
+                          <D3Odometer value={pendingPlayers.length} />
+                        </span>
+                      </div>
+                    </D3Reveal>
+                    <D3Reveal delay={135}>
+                      <div className="d3-card-lift bg-[#121215] border border-primary/70 px-4 py-3.5 rounded-sm h-full">
+                        <span className="text-[10px] text-on-surface-muted uppercase tracking-wider block">
+                          CLUBS
+                        </span>
+                        <span className="font-headline text-[36px] leading-none text-on-surface tabular-nums mt-1 block">
+                          <D3Odometer value={teams.length} />
+                        </span>
+                      </div>
+                    </D3Reveal>
                   </div>
 
                   <div className="bg-[#121215] border border-primary/50 rounded-sm overflow-hidden">
@@ -640,39 +644,47 @@ export default function Admin() {
             )}
 
             {tab === "players" && (
-              <PlayersTab
-                token={token}
-                players={players}
-                auctionStatus={snap?.status || "DRAFT"}
-                hasLivePlayer={Boolean(snap?.currentPlayer)}
-                onRefresh={refresh}
-                onNotice={showNotice}
-              />
+              <div key="players" className="d3-page-enter">
+                <PlayersTab
+                  token={token}
+                  players={players}
+                  auctionStatus={snap?.status || "DRAFT"}
+                  hasLivePlayer={Boolean(snap?.currentPlayer)}
+                  onRefresh={refresh}
+                  onNotice={showNotice}
+                />
+              </div>
             )}
 
             {tab === "teams" && (
-              <TeamsTab
-                token={token}
-                teams={teams}
-                startingPurse={snap?.startingPurse || 10000}
-                squadLimit={snap?.squadLimit || 8}
-                onRefresh={refresh}
-                onNotice={showNotice}
-              />
+              <div key="teams" className="d3-page-enter">
+                <TeamsTab
+                  token={token}
+                  teams={teams}
+                  startingPurse={snap?.startingPurse || 10000}
+                  squadLimit={snap?.squadLimit || 8}
+                  onRefresh={refresh}
+                  onNotice={showNotice}
+                />
+              </div>
             )}
 
             {tab === "captains" && (
-              <CaptainsTab
-                token={token}
-                captains={captains}
-                teams={teams}
-                onRefresh={refresh}
-                onNotice={showNotice}
-              />
+              <div key="captains" className="d3-page-enter">
+                <CaptainsTab
+                  token={token}
+                  captains={captains}
+                  teams={teams}
+                  onRefresh={refresh}
+                  onNotice={showNotice}
+                />
+              </div>
             )}
 
             {tab === "settings" && (
-              <SettingsTab token={token} snap={snap} onRefresh={refresh} onNotice={showNotice} />
+              <div key="settings" className="d3-page-enter">
+                <SettingsTab token={token} snap={snap} onRefresh={refresh} onNotice={showNotice} />
+              </div>
             )}
           </>
         )}
