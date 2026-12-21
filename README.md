@@ -1,44 +1,79 @@
-# COURTSIDE — College Basketball Player Auction Platform
+<div align="center">
 
-A real-time, server-authoritative basketball player auction management platform built for college sports clubs. Designed with a high-contrast editorial broadcast aesthetic (**Bebas Neue** + **Inter**, charcoal surfaces, burnt-orange accent) across desktop, tablet, and mobile.
+# INTRA BASKETBALL LEAGUE (IBL) — Player Auction
+
+**COURTSIDE** is a real-time, server-authoritative basketball player auction platform built for college sports clubs. Designed with a high-contrast sports broadcast aesthetic (**Bebas Neue** + **Inter**, charcoal surfaces, burnt-orange accents) and spring-physics micro-interactions powered by **d3motion**.
+
+[![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-0F172A?style=flat-square&logo=tailwindcss&logoColor=38BDF8)](https://tailwindcss.com/)
+[![Express](https://img.shields.io/badge/Express-4-111111?style=flat-square&logo=express&logoColor=white)](https://expressjs.com/)
+[![Socket.IO](https://img.shields.io/badge/Socket.IO-4-010101?style=flat-square&logo=socket.io&logoColor=white)](https://socket.io/)
+[![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?style=flat-square&logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://neon.tech/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-F46131?style=flat-square)](https://opensource.org/licenses/MIT)
+
+[Features](#-features) • [Screenshots](#-screenshots) • [Architecture](#-architecture) • [Local Setup](#-local-setup) • [Deployment](#-deployment-guide) • [Security](#-security--reliability)
+
+</div>
 
 ---
 
-## Features
+## 📸 Screenshots
 
-- **Live Auction Room (`/auction`):** Real-time bidding over HTTP + Socket.IO broadcast, synchronized server-authoritative countdown clock (`serverTime` offset compensation), late-bid timer extensions, automatic expiry settlement, recent bid log, team purse standings, upcoming queue, and a compact mobile portrait layout with a sticky bid bar.
-- **Player Catalogue (`/players`) & Details (`/players/[id]`):** Search, position tabs (`PG`, `SG`, `SF`, `PF`, `C`), status filters (`LIVE`, `UPCOMING`, `SOLD`, `UNSOLD`), full player profiles, and complete bid history.
-- **Team Dashboard (`/team`):** Live Socket.IO updates, team switcher, remaining purse / spent / starting cap / server-computed max legal bid, position-wise squad composition, acquired player roster, purchase ledger, and full team bidding history (`WON`, `LEADING`, `OUTBID`).
-- **Results & Records (`/results`):** Live Socket.IO updates, sold players table with CSV export, unsold list, team expenditure report, and final team rosters.
-- **Admin Console (`/admin`):**
-  - **Floor Control:** Start, pause, resume, open next/specific lot, close/settle, complete auction, reset rehearsal auction (confirmation-guarded), and reverse accidental sales (transactional refund + audit trail).
-  - **Players:** Full CRUD, independent photo upload (`JPEG/PNG/WebP/GIF`, up to 5 MB), re-queue unsold players, and **bulk CSV player import** with dry-run validation & duplicate detection.
-  - **Teams & Captains:** Create/edit/delete teams, manage captain accounts, and assign/reassign captains to teams.
-  - **Configuration:** Edit auction name, starting purse, min players, squad limit, bid increment, shot clock duration, late-bid window, and late-bid extension.
-- **Overview Landing Page (`/`):** Live auction summary metrics and participating teams grid.
+### Landing Page (`/` — Desktop)
+![IBL Landing Page](docs/screenshots/landing-desktop.jpg)
+
+### Live Auction Room (`/auction` — Desktop)
+![IBL Live Auction Room](docs/screenshots/live-room-desktop.jpg)
+
+### Player Catalogue (`/players` — Desktop)
+![IBL Player Catalogue](docs/screenshots/catalogue-desktop.jpg)
+
+### Mobile Live Auction Experience (`/auction` — Mobile)
+<div align="center">
+  <img src="docs/screenshots/live-room-mobile.jpg" alt="IBL Live Auction Room Mobile" width="320" />
+</div>
 
 ---
 
-## Tech Stack
+## ✨ Features
 
-- **Frontend (`apps/web`):** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, `socket.io-client`
+| Area | Route | Highlights |
+| :--- | :--- | :--- |
+| **Overview Landing** | `/` | Full-bleed arena hero, magnetic CTAs, animated KPI overview cards (`TEAMS`, `PLAYERS`, `STATUS`, `PURSE`), active lot strip, draft pool & participating teams. |
+| **Live Auction Room** | `/auction` | Real-time bidding over HTTP + Socket.IO broadcast, `serverTime`-synchronized countdown clock, late-bid timer extensions, automatic expiry settlement, spring odometer bid pop, bid history, purse standings, upcoming queue, and compact mobile portrait layout with sticky bid bar. |
+| **Player Catalogue** | `/players` | Search, position & status filters, sorting, live Socket.IO updates, and player cards. |
+| **Player Profile** | `/players/[id]` | Full profile, portrait, acquisition status, and complete lot bid history. |
+| **Team Dashboard** | `/team` | Live Socket.IO updates, team switcher, remaining purse / spent / server-computed max legal bid, position-wise squad composition, acquired roster, purchase ledger, and team bidding history (`WON`, `LEADING`, `OUTBID`). |
+| **Results & Records** | `/results` | Live sold players table with CSV export, unsold list, team expenditure report, and final team rosters. |
+| **Admin Console** | `/admin` | **Floor Control** (start, pause, resume, open lot, settle, complete, reset rehearsal, reverse sale with transactional refund & audit trail), **Players** (CRUD, photo upload, re-queue, bulk CSV import with dry-run validation), **Teams & Captains** CRUD, and **Configuration**. |
+
+### Motion & Interaction Layer (`d3motion`)
+- Zero-dependency TypeScript spring physics engine ([`d3motion.ts`](apps/web/lib/d3motion.ts)) with sub-stepped semi-implicit Euler integration.
+- Reusable React primitives ([`D3Motion.tsx`](apps/web/components/D3Motion.tsx)): `D3Reveal`, `D3Odometer`, `D3Magnetic`, `D3LiveDot`, and `D3ProgressBar`.
+- Dual-edge rubber-band spring underline indicator on desktop header and mobile bottom navigation.
+- Smooth route transitions (`template.tsx`), tab switches, urgent countdown pulse (`<= 5s`), `SOLD`/`UNSOLD` stamp reveal, loading shimmers, and full `prefers-reduced-motion` support.
+
+---
+
+## 🏗 Architecture
+
+- **Frontend (`apps/web`):** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 3.4, `socket.io-client`
 - **Backend (`apps/api`):** Node.js, Express 4, TypeScript, Socket.IO 4, Zod, Helmet, CORS, `express-rate-limit`, `bcryptjs`, `jsonwebtoken`, `multer`
-- **Database:** PostgreSQL + Prisma ORM
-
----
-
-## Project Structure
+- **Database:** PostgreSQL (Neon Serverless Postgres in production) + Prisma ORM
 
 ```text
 courtside/
 ├── apps/
 │   ├── api/
 │   │   ├── prisma/
-│   │   │   ├── schema.prisma       # PostgreSQL schema & enums
+│   │   │   ├── schema.prisma       # PostgreSQL schema & enums (directUrl for Neon)
 │   │   │   ├── migrations/         # Prisma SQL migrations
 │   │   │   └── seed.ts             # Demo data seed (local dev only)
 │   │   ├── src/
-│   │   │   ├── index.ts            # Express server, Socket.IO, public & auction routes
+│   │   │   ├── index.ts            # Express server, Socket.IO, IPv6-safe rate limiting
 │   │   │   ├── admin.ts            # Admin CRUD, recovery controls, uploads, CSV import
 │   │   │   ├── auction.ts          # Transactional bidding, locking, retry & settlement
 │   │   │   ├── auth.ts             # Fail-fast JWT secret validation & DB-backed auth
@@ -46,22 +81,27 @@ courtside/
 │   │   └── .env.example
 │   └── web/
 │       ├── app/
-│       │   ├── page.tsx            # Landing page
+│       │   ├── page.tsx            # IBL Landing page
+│       │   ├── template.tsx        # Route transition wrapper
 │       │   ├── auction/            # Live auction room (desktop + mobile)
 │       │   ├── players/            # Catalogue + /players/[id] details
 │       │   ├── team/               # Team dashboard
 │       │   ├── results/            # Results & CSV export
-│       │   └── admin/              # Admin console & tabs
-│       ├── components/             # Shared BroadcastHeader, Footer, MobileBottomNav
-│       ├── lib/courtside.ts        # Shared types, API client & formatters
-│       ├── public/images/          # Static hero & seeded player portraits
+│       │   └── admin/              # Commissioner console & tabs
+│       ├── components/             # BroadcastHeader, Footer, MobileBottomNav, D3Motion
+│       ├── lib/
+│       │   ├── courtside.ts        # Shared types, API client & formatters
+│       │   └── d3motion.ts         # Spring physics solver & easing curves
+│       ├── public/images/          # Static hero banner & portrait assets
 │       └── .env.example
+├── docs/screenshots/               # README UI screenshots
+├── neon.ts                         # Neon service definition
 └── package.json                    # npm workspaces root
 ```
 
 ---
 
-## Local Setup
+## 🚀 Local Setup
 
 ### Prerequisites
 - Node.js 20+
@@ -73,7 +113,6 @@ npm install
 ```
 
 ### 2. Configure environment variables
-Copy the templates:
 ```bash
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
@@ -84,7 +123,7 @@ Generate a strong `JWT_SECRET` for `apps/api/.env`:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Set `DATABASE_URL` to your local PostgreSQL database, then create the DB:
+Create a local database and set `DATABASE_URL` / `DATABASE_URL_UNPOOLED` in `apps/api/.env`:
 ```bash
 createdb courtside
 ```
@@ -101,10 +140,12 @@ npm run db:seed
 npm run dev
 ```
 
-- **Web:** http://localhost:3000
-- **Live Auction Room:** http://localhost:3000/auction
-- **Admin Console:** http://localhost:3000/admin
-- **API Health:** http://localhost:4000/health
+| Service | URL |
+| :--- | :--- |
+| **Web App** | http://localhost:3000 |
+| **Live Auction Room** | http://localhost:3000/auction |
+| **Admin Console** | http://localhost:3000/admin |
+| **API Health** | http://localhost:4000/health |
 
 ### Local Demo Accounts (from `seed.ts`)
 - **Admin:** `admin@courtside.local` / `CourtsideDemo!2026`
@@ -114,13 +155,13 @@ npm run dev
 
 ---
 
-## Production Build
+## 🏭 Production Build
 
 ```bash
 npm run build
 ```
 
-Start individually:
+Run individually:
 ```bash
 npm run start --workspace @courtside/api
 npm run start --workspace @courtside/web
@@ -128,46 +169,45 @@ npm run start --workspace @courtside/web
 
 ---
 
-## Deployment Guide
+## ☁️ Deployment Guide
 
 COURTSIDE uses **persistent Socket.IO connections** and a **server-side expiry worker (`setInterval`)**, so deploy the backend on a persistent Node.js host (not serverless-only functions).
 
-1. **Database (PostgreSQL):**
-   - Provision a managed PostgreSQL instance (**Neon**, **Supabase**, **Railway**, or **RDS**) with TLS and automated backups.
-2. **Backend (`apps/api` — Railway / Render / Fly.io / VPS):**
-   - Build command: `npm install && npm run db:generate && npm run build --workspace @courtside/api`
-   - Release/migration command: `cd apps/api && npx prisma migrate deploy`
-   - Start command: `npm run start --workspace @courtside/api`
-   - Environment variables:
+1. **Database — Neon PostgreSQL**
+   - Link via `neon.ts` and provision Postgres with pooled (`DATABASE_URL`) and direct (`DATABASE_URL_UNPOOLED`) connection strings.
+   - Run migrations: `cd apps/api && npx prisma migrate deploy`.
+2. **Backend (`apps/api`) — Render Web Service**
+   - **Build command:** `npm install --include=dev && npm run db:generate && npm run build --workspace @courtside/api`
+   - **Start command:** `API_PORT=${PORT:-4000} npm run start --workspace @courtside/api`
+   - **Health check path:** `/health`
+   - **Environment variables:**
      - `NODE_ENV=production`
-     - `DATABASE_URL=<managed-postgres-url>`
+     - `DATABASE_URL=<neon-pooled-url>`
+     - `DATABASE_URL_UNPOOLED=<neon-direct-url>`
      - `JWT_SECRET=<32+-random-char-secret>`
      - `WEB_ORIGIN=https://<your-frontend-domain>`
-     - `API_PORT=4000` (or host-assigned port)
-   - Verify: `GET https://<api-host>/health` returns `{"ok":true,"service":"courtside-api","db":"connected"}`.
-   - *Note:* Attach a persistent volume for `apps/api/uploads/` if deploying on a container platform, or swap local disk storage for S3/R2/Cloudinary.
-3. **Frontend (`apps/web` — Vercel / Netlify / Node host):**
-   - Root directory: `apps/web`
-   - Environment variables:
+3. **Frontend (`apps/web`) — Render / Vercel**
+   - **Root directory:** `apps/web`
+   - **Build-time environment variables:**
      - `NEXT_PUBLIC_API_URL=https://<api-host>`
      - `NEXT_PUBLIC_SOCKET_URL=https://<api-host>`
 4. **Pre-event backup:**
    ```bash
-   pg_dump "$DATABASE_URL" -Fc -f courtside-pre-event.dump
+   pg_dump "$DATABASE_URL_UNPOOLED" -Fc -f ibl-pre-event.dump
    ```
 
 ---
 
-## Security & Reliability Design
+## 🔒 Security & Reliability
 
-- **Server-authoritative auction engine:** Bids submitted over authenticated HTTP; Socket.IO is broadcast-only.
+- **Server-authoritative engine:** Bids are validated and placed over authenticated HTTP; Socket.IO is broadcast-only.
 - **Concurrency safety:** All state transitions (`start`, `open`, `pause`, `resume`, `placeBid`, `settlePlayer`, `reversePlayerSale`, `requeueUnsoldPlayer`, `complete`, `reset`) run inside Prisma `Serializable` transactions with `SELECT ... FOR UPDATE` row locks and automatic `P2034` / `40001` retries.
-- **Strict bidding rules:** Enforces valid multiples of `bidIncrement`, squad limits, leading-team guard, live status/deadline checks, and minimum purse reservation for `minPlayers`.
-- **Auth & API hardening:** Fail-fast `JWT_SECRET` validation, DB-backed `role`/`teamId` verification in `requireAuth`, Helmet headers, trimmed CORS origins, `express-rate-limit` on `/auth/login` and `/auctions/:id/bid`, global JSON error middleware, and MIME/size-restricted photo uploads.
-- **Audit trail:** Every state change and admin recovery action is logged to `AuctionEvent`.
+- **Strict bidding rules:** Enforces exact multiples of `bidIncrement`, squad limits, leading-team guard, live status/deadline checks, and minimum purse reservation for `minPlayers`.
+- **Auth & API hardening:** Fail-fast `JWT_SECRET` validation, DB-backed `role`/`teamId` verification in `requireAuth`, Helmet headers, trimmed CORS origins, IPv6-safe `express-rate-limit` (`ipKeyGenerator`) on login and bidding, global JSON error middleware, and MIME/size-restricted uploads.
+- **Audit trail:** Every auction state change and admin recovery action is persisted in `AuctionEvent`.
 
 ---
 
-## License
+## 📄 License
 
-MIT
+This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).
