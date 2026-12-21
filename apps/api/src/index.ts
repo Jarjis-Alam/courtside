@@ -2,7 +2,7 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import cors from "cors";
 import express from "express";
-import rateLimit from "express-rate-limit";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import helmet from "helmet";
 import { createServer } from "http";
 import { Server } from "socket.io";
@@ -55,7 +55,7 @@ const bidLimiter = rateLimit({
   limit: 25,
   standardHeaders: "draft-7",
   legacyHeaders: false,
-  keyGenerator: (req) => req.user?.userId || req.ip || "anonymous",
+  keyGenerator: (req) => req.user?.userId || ipKeyGenerator(req.ip || "0.0.0.0"),
   message: { error: "Too many bid requests. Please slow down." },
 });
 
