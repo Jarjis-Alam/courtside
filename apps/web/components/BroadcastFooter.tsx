@@ -3,7 +3,7 @@ export default function BroadcastFooter() {
     <footer className="bg-surface-container-lowest border-t border-outline py-gutter-lg mb-16 md:mb-0">
       <div className="max-w-[1440px] mx-auto px-4 md:px-gutter-xl flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
         <span className="text-label-md text-on-surface-muted uppercase">
-          COURTSIDE • COLLEGE BASKETBALL CLUB AUCTION
+          INTRA BASKETBALL LEAGUE (IBL) • PLAYER AUCTION
         </span>
         <span className="text-label-md text-on-surface-muted uppercase tabular-nums">
           LIVE BROADCAST SYSTEM

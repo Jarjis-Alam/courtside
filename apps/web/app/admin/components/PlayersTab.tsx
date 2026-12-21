@@ -328,7 +328,7 @@ export default function PlayersTab({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "courtside-players-template.csv";
+    a.download = "ibl-players-template.csv";
     a.click();
     URL.revokeObjectURL(url);
   };

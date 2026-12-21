@@ -17,8 +17,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "COURTSIDE — College Basketball Auction",
-  description: "High-contrast live basketball player auction platform for college sports clubs.",
+  title: "Intra Basketball League | Player Auction",
+  description: "Live player auction platform for Intra Basketball League (IBL).",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

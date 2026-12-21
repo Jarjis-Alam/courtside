@@ -59,7 +59,7 @@ export default function ResultsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "courtside-auction-results.csv";
+    a.download = "ibl-auction-results.csv";
     a.click();
     URL.revokeObjectURL(url);
   };

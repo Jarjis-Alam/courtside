@@ -17,7 +17,7 @@ const NAV_ITEMS = [
 ];
 
 export default function BroadcastHeader({
-  subtitle = "COLLEGE CLUB AUCTION",
+  subtitle = "PLAYER AUCTION",
   rightSlot,
 }: Props) {
   const pathname = usePathname();
@@ -35,10 +35,13 @@ export default function BroadcastHeader({
           className="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary shrink-0"
         >
           <span className="w-2 h-6 bg-primary inline-block" aria-hidden="true" />
-          <span className="font-headline text-headline-md text-on-surface tracking-wider">
-            COURTSIDE
+          <span className="font-headline text-headline-md text-on-surface tracking-wider sm:hidden">
+            IBL
           </span>
-          <span className="hidden lg:inline-block text-label-sm text-on-surface-muted uppercase border-l border-outline pl-gutter-sm">
+          <span className="hidden sm:inline font-headline text-headline-sm lg:text-headline-md text-on-surface tracking-wider whitespace-nowrap">
+            INTRA BASKETBALL LEAGUE
+          </span>
+          <span className="hidden xl:inline-block text-label-sm text-on-surface-muted uppercase border-l border-outline pl-gutter-sm whitespace-nowrap">
             {subtitle}
           </span>
         </Link>

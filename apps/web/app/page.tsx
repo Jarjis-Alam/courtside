@@ -56,7 +56,7 @@ export default function HomePage() {
                     ? "LIVE DRAFT IN PROGRESS"
                     : snap?.status === "PAUSED"
                     ? "AUCTION PAUSED"
-                    : "COLLEGE BASKETBALL AUCTION"}
+                    : "INTRA BASKETBALL LEAGUE"}
                 </span>
               </div>
 
@@ -108,7 +108,7 @@ export default function HomePage() {
                   <span className="text-label-md text-primary uppercase tabular-nums truncate">
                     {current
                       ? `${current.name}${current.jerseyNo !== null ? ` • #${current.jerseyNo}` : ""} ${current.position}`
-                      : snap?.name || "COURTSIDE"}
+                      : snap?.name || "INTRA BASKETBALL LEAGUE"}
                   </span>
                 </div>
               </div>

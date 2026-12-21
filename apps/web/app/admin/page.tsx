@@ -22,8 +22,8 @@ type Tab = "control" | "players" | "teams" | "captains" | "settings";
 const TOKEN_KEY = "courtside_admin_token";
 
 export default function Admin() {
-  const [email, setEmail] = useState("admin@courtside.local");
-  const [password, setPassword] = useState("CourtsideDemo!2026");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [token, setToken] = useState("");
   const [tab, setTab] = useState<Tab>("control");
 
@@ -166,7 +166,7 @@ export default function Admin() {
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
       <BroadcastHeader
-        subtitle="COMMISSIONER CONSOLE"
+        subtitle="IBL CONSOLE"
         rightSlot={
           <div className="flex items-center gap-gutter-sm">
             <span className="bg-surface-container border border-primary text-primary px-3 py-1.5 rounded-sm uppercase font-label text-label-md">
@@ -213,7 +213,7 @@ export default function Admin() {
           >
             <div>
               <span className="text-label-md text-primary uppercase block mb-gutter-xs">
-                RESTRICTED ACCESS
+                INTRA BASKETBALL LEAGUE • RESTRICTED
               </span>
               <h1 className="font-headline text-headline-lg text-on-surface uppercase">
                 ADMIN SIGN IN
@@ -226,7 +226,8 @@ export default function Admin() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="bg-surface-container-lowest border border-outline text-on-surface px-3 py-2.5 rounded-sm text-body-md focus:border-primary focus:outline-none"
+                placeholder="admin@example.com"
+                className="bg-surface-container-lowest border border-outline text-on-surface placeholder-on-surface-muted px-3 py-2.5 rounded-sm text-body-md focus:border-primary focus:outline-none"
               />
             </label>
             <label className="flex flex-col gap-gutter-xs">
@@ -236,7 +237,8 @@ export default function Admin() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="bg-surface-container-lowest border border-outline text-on-surface px-3 py-2.5 rounded-sm text-body-md focus:border-primary focus:outline-none"
+                placeholder="Enter password"
+                className="bg-surface-container-lowest border border-outline text-on-surface placeholder-on-surface-muted px-3 py-2.5 rounded-sm text-body-md focus:border-primary focus:outline-none"
               />
             </label>
             <button
