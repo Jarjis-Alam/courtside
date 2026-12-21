@@ -28,24 +28,32 @@ export default function BroadcastHeader({
   };
 
   return (
-    <header className="bg-surface-container-lowest border-b border-outline sticky top-0 z-30">
+    <header className="bg-[#0A0A0C] border-b border-outline sticky top-0 z-30">
       <div className="max-w-[1440px] mx-auto px-4 md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+        {/* Brand Lockup */}
         <Link
           href="/"
-          className="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary shrink-0"
+          className="flex items-center gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary shrink-0"
         >
-          <span className="w-2 h-6 bg-primary inline-block" aria-hidden="true" />
-          <span className="font-headline text-headline-md text-on-surface tracking-wider sm:hidden">
-            IBL
+          <span className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="material-symbols-outlined text-primary text-[26px] leading-none">
+              sports_basketball
+            </span>
+            <span className="font-headline text-[30px] leading-none italic tracking-wider text-on-surface">
+              IBL
+            </span>
           </span>
-          <span className="hidden sm:inline font-headline text-headline-sm lg:text-headline-md text-on-surface tracking-wider whitespace-nowrap">
-            INTRA BASKETBALL LEAGUE
-          </span>
-          <span className="hidden xl:inline-block text-label-sm text-on-surface-muted uppercase border-l border-outline pl-gutter-sm whitespace-nowrap">
-            {subtitle}
+          <span className="hidden sm:flex flex-col border-l border-outline pl-2.5 leading-none">
+            <span className="font-headline text-[16px] tracking-[0.08em] text-on-surface whitespace-nowrap">
+              INTRA BASKETBALL LEAGUE
+            </span>
+            <span className="text-[9px] font-bold tracking-[0.18em] text-primary uppercase mt-0.5 whitespace-nowrap">
+              {subtitle}
+            </span>
           </span>
         </Link>
 
+        {/* Primary Nav */}
         <nav aria-label="Primary" className="hidden md:flex items-center gap-gutter-lg">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href);
@@ -53,7 +61,7 @@ export default function BroadcastHeader({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`py-5 text-label-lg uppercase font-label border-b-2 transition-colors duration-state-change ${
+                className={`py-5 text-label-md uppercase font-label tracking-wider border-b-2 transition-colors duration-state-change whitespace-nowrap ${
                   active
                     ? "text-primary border-primary"
                     : "text-on-surface-muted border-transparent hover:text-on-surface"
@@ -65,13 +73,15 @@ export default function BroadcastHeader({
           })}
         </nav>
 
+        {/* Right Slot */}
         <div className="flex items-center gap-gutter-md shrink-0">
           {rightSlot ?? (
             <Link
               href="/auction"
-              className="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-md py-2.5 rounded-sm uppercase tracking-wider font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-burnt-orange hover:text-on-primary-container"
+              className="inline-flex items-center justify-center gap-1.5 bg-primary text-on-primary px-gutter-md py-2 rounded-sm uppercase tracking-wider font-label text-label-md font-bold transition-colors duration-state-change hover:bg-burnt-orange hover:text-on-primary-container whitespace-nowrap"
             >
-              ENTER AUCTION
+              <span>ENTER AUCTION</span>
+              <span aria-hidden="true">→</span>
             </Link>
           )}
         </div>

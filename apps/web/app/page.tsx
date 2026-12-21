@@ -14,29 +14,6 @@ import {
   resolveMediaUrl,
 } from "@/lib/courtside";
 
-function CourtLinesWatermark() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 1200 600"
-      fill="none"
-      className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.045]"
-      preserveAspectRatio="xMidYMid slice"
-    >
-      <rect x="24" y="24" width="1152" height="552" stroke="#FFFFFF" strokeWidth="2" />
-      <line x1="600" y1="24" x2="600" y2="576" stroke="#FFFFFF" strokeWidth="2" />
-      <circle cx="600" cy="300" r="96" stroke="#FFFFFF" strokeWidth="2" />
-      <circle cx="600" cy="300" r="32" stroke="#FFFFFF" strokeWidth="2" />
-      <rect x="24" y="190" width="210" height="220" stroke="#FFFFFF" strokeWidth="2" />
-      <circle cx="234" cy="300" r="80" stroke="#FFFFFF" strokeWidth="2" />
-      <path d="M 24 72 L 150 72 A 256 256 0 0 1 150 528 L 24 528" stroke="#FFFFFF" strokeWidth="2" />
-      <rect x="966" y="190" width="210" height="220" stroke="#FFFFFF" strokeWidth="2" />
-      <circle cx="966" cy="300" r="80" stroke="#FFFFFF" strokeWidth="2" />
-      <path d="M 1176 72 L 1050 72 A 256 256 0 0 0 1050 528 L 1176 528" stroke="#FFFFFF" strokeWidth="2" />
-    </svg>
-  );
-}
-
 export default function HomePage() {
   const [snap, setSnap] = useState<AuctionSnapshot | null>(null);
   const [catalogue, setCatalogue] = useState<PlayerRecord[]>([]);
@@ -55,211 +32,104 @@ export default function HomePage() {
   }, []);
 
   const current = snap?.currentPlayer ?? null;
-  const stats = snap?.stats;
-  const totalPlayers = stats?.totalPlayers ?? catalogue.length;
-  const soldCount = stats?.soldCount ?? 0;
-  const pendingCount = stats?.pendingCount ?? 0;
+  const totalPlayers = snap?.stats?.totalPlayers ?? catalogue.length;
+  const totalPursePool = useMemo(() => {
+    if (!snap) return null;
+    if (snap.teams.length > 0) {
+      return snap.teams.reduce((sum, t) => sum + t.purse, 0);
+    }
+    return null;
+  }, [snap]);
 
   const featuredPlayers = useMemo(() => {
     if (catalogue.length === 0) return [];
-    const sorted = [...catalogue].sort((a, b) => {
-      const rank = (s: string) => (s === "LIVE" ? 0 : s === "PENDING" ? 1 : s === "SOLD" ? 2 : 3);
-      return rank(a.status) - rank(b.status) || b.basePrice - a.basePrice;
-    });
-    return sorted.slice(0, 4);
+    return [...catalogue]
+      .sort((a, b) => {
+        const rank = (s: string) => (s === "LIVE" ? 0 : s === "PENDING" ? 1 : s === "SOLD" ? 2 : 3);
+        return rank(a.status) - rank(b.status) || b.basePrice - a.basePrice;
+      })
+      .slice(0, 4);
   }, [catalogue]);
 
   const sortedTeams = useMemo(() => {
     return [...(snap?.teams || [])].sort((a, b) => b.purse - a.purse);
   }, [snap?.teams]);
 
-  const currentPhoto = resolveMediaUrl(current?.photoUrl);
-
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-on-surface">
+    <div className="min-h-screen flex flex-col bg-[#0A0A0C] text-on-surface">
       <BroadcastHeader
         rightSlot={
-          <div className="flex items-center gap-gutter-sm">
-            <span className="hidden lg:inline-flex items-center gap-2 border border-outline bg-surface-container-low px-3 py-1.5 rounded-sm text-label-sm text-on-surface-muted uppercase tabular-nums">
-              <span
-                className={`w-2 h-2 inline-block ${
-                  snap?.status === "LIVE" ? "bg-primary" : "bg-outline"
-                }`}
-                aria-hidden="true"
-              />
-              {snap?.status || "STANDBY"}
+          <div className="flex items-center gap-3">
+            <span className="hidden lg:inline-block border-l border-outline pl-3 text-label-md font-label uppercase tracking-wider text-on-surface-muted tabular-nums">
+              {snap?.status || "DRAFT"}
             </span>
             <Link
               href="/auction"
-              className="inline-flex items-center justify-center bg-primary text-on-primary px-gutter-md py-2.5 rounded-sm uppercase tracking-wider font-label text-label-md transition-colors duration-state-change hover:bg-burnt-orange hover:text-on-primary-container"
+              className="inline-flex items-center justify-center gap-1.5 bg-primary text-on-primary px-gutter-md py-2 rounded-sm uppercase tracking-wider font-label text-label-md font-bold transition-colors duration-state-change hover:bg-burnt-orange hover:text-on-primary-container whitespace-nowrap"
             >
-              ENTER ROOM
+              <span>ENTER AUCTION</span>
+              <span aria-hidden="true">→</span>
             </Link>
           </div>
         }
       />
 
-      {/* Broadcast Scorebug Ticker Strip */}
-      <div className="bg-surface-container-lowest border-b border-outline">
-        <div className="max-w-[1440px] mx-auto px-4 md:px-gutter-xl h-10 flex items-center justify-between gap-gutter-md overflow-x-auto text-label-sm uppercase tracking-wider whitespace-nowrap">
-          <div className="flex items-center gap-gutter-md">
-            <span className="text-primary font-bold flex items-center gap-1.5">
-              <span
-                className={`w-1.5 h-1.5 inline-block ${
-                  snap?.status === "LIVE" ? "bg-primary" : "bg-on-surface-muted"
-                }`}
-              />
-              {snap?.status === "LIVE"
-                ? "LIVE ON AIR"
-                : snap?.status === "PAUSED"
-                ? "BROADCAST PAUSED"
-                : snap?.status === "COMPLETED"
-                ? "DRAFT COMPLETE"
-                : "PRE-DRAFT"}
-            </span>
-            <span className="text-outline">|</span>
-            <span className="text-on-surface-muted tabular-nums">
-              {snap ? `${snap.teams.length} FRANCHISES` : "— FRANCHISES"}
-            </span>
-            <span className="text-outline hidden sm:inline">|</span>
-            <span className="text-on-surface-muted tabular-nums hidden sm:inline">
-              {snap ? `${totalPlayers} REGISTERED` : "— REGISTERED"}
-            </span>
-            <span className="text-outline hidden md:inline">|</span>
-            <span className="text-on-surface-muted tabular-nums hidden md:inline">
-              {snap ? `${soldCount} SOLD • ${pendingCount} QUEUED` : "AUCTION LEDGER"}
-            </span>
-          </div>
-          <Link href="/results" className="text-on-surface hover:text-primary shrink-0">
-            DRAFT LEDGER →
-          </Link>
-        </div>
-      </div>
-
       <main className="flex-1 pb-16 md:pb-0">
-        {/* HERO — Editorial Sports Broadcast Showcase */}
-        <section className="relative overflow-hidden border-b border-outline bg-surface-container-lowest">
-          <CourtLinesWatermark />
+        {/* FULL-BLEED DRAMATIC IBL HERO BANNER */}
+        <section className="relative overflow-hidden border-b border-outline bg-[#0A0A0C] min-h-[460px] sm:min-h-[520px] lg:min-h-[580px] flex items-center">
+          {/* Background Banner Photography */}
+          <img
+            src="/images/hero-court.png"
+            alt="Intra Basketball League arena basketball action"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[75%_25%] md:object-[right_22%]"
+          />
 
-          <div className="relative z-10 max-w-[1440px] mx-auto px-4 md:px-gutter-xl py-10 md:py-14 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-            {/* Left Editorial Masthead (7 cols) */}
-            <div className="lg:col-span-7 flex flex-col justify-between gap-8">
-              <div className="flex flex-col items-start gap-5">
-                <div className="flex items-center gap-3">
-                  <span className="h-0.5 w-8 bg-primary inline-block" aria-hidden="true" />
-                  <span className="text-label-md text-primary uppercase tracking-[0.2em]">
-                    INTRA BASKETBALL LEAGUE • OFFICIAL AUCTION
-                  </span>
-                </div>
+          {/* Subtle dark scrim for crisp headline legibility on left & mobile */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(10,10,12,0.96)_0%,rgba(10,10,12,0.88)_38%,rgba(10,10,12,0.35)_65%,rgba(10,10,12,0.12)_100%)] md:bg-[linear-gradient(90deg,rgba(10,10,12,0.95)_0%,rgba(10,10,12,0.82)_40%,rgba(10,10,12,0.20)_68%,rgba(10,10,12,0.08)_100%)]"
+          />
 
-                <h1 className="font-headline text-[58px] leading-[0.9] sm:text-[78px] lg:text-[104px] text-on-surface uppercase tracking-[0.02em]">
-                  BUILD
-                  <br />
-                  YOUR <span className="text-primary">DYNASTY.</span>
-                </h1>
+          <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 md:px-gutter-xl py-12 md:py-16">
+            <div className="max-w-[580px] flex flex-col items-start gap-4 md:gap-5">
+              <p className="text-[12px] sm:text-[14px] md:text-[16px] italic font-semibold uppercase tracking-[0.26em] text-on-surface">
+                INTRA BASKETBALL LEAGUE
+              </p>
 
-                <p className="text-body-lg text-on-surface-muted max-w-xl leading-relaxed border-l-2 border-outline pl-4">
-                  {snap
-                    ? `${snap.teams.length} franchises. ${totalPlayers} players on the board. Live floor bidding with server-verified purses and real-time roster tracking.`
-                    : "Live college basketball player auction with authoritative floor bidding, purse validation, and franchise roster management."}
-                </p>
+              <h1 className="font-headline italic uppercase leading-[0.86] tracking-[0.02em] text-[72px] sm:text-[92px] lg:text-[116px]">
+                <span className="block text-on-surface">PLAYER</span>
+                <span className="block text-primary">AUCTION</span>
+              </h1>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <Link
-                    href="/auction"
-                    className="inline-flex items-center justify-center gap-2.5 bg-primary text-on-primary px-7 py-3.5 rounded-sm uppercase tracking-wider font-label text-label-lg transition-colors duration-state-change hover:bg-burnt-orange hover:text-on-primary-container"
-                  >
-                    <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                      gavel
-                    </span>
-                    <span>ENTER LIVE ROOM</span>
-                  </Link>
+              <p className="font-headline italic uppercase text-[22px] sm:text-[26px] tracking-[0.06em] text-on-surface">
+                BUILD YOUR DYNASTY.
+              </p>
 
-                  <Link
-                    href="/players"
-                    className="inline-flex items-center justify-center gap-2 bg-surface-container-low text-on-surface border border-outline px-6 py-3.5 rounded-sm uppercase tracking-wider font-label text-label-lg transition-colors duration-state-change hover:border-on-surface hover:bg-surface-container"
-                  >
-                    <span>SCOUT PLAYER POOL</span>
-                  </Link>
-                </div>
-              </div>
+              <p className="text-body-md sm:text-body-lg text-on-surface-muted max-w-md leading-relaxed">
+                A live, real-time player auction for the college basketball league. Bid, build your
+                squad and compete for the championship.
+              </p>
 
-              {/* Compact Bottom Editorial Metadata */}
-              <div className="grid grid-cols-3 border-t border-outline pt-5 gap-4 max-w-xl">
-                <div>
-                  <span className="text-label-sm text-on-surface-muted uppercase block">
-                    FORMAT
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  href="/auction"
+                  className="inline-flex items-center justify-center gap-2 bg-primary text-on-primary px-6 py-3 rounded-sm uppercase tracking-wider font-label text-label-lg font-bold transition-colors duration-state-change hover:bg-burnt-orange hover:text-on-primary-container"
+                >
+                  <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                    gavel
                   </span>
-                  <span className="font-headline text-headline-sm md:text-headline-md text-on-surface uppercase">
-                    LIVE FLOOR
-                  </span>
-                </div>
-                <div className="border-l border-outline pl-4">
-                  <span className="text-label-sm text-on-surface-muted uppercase block">
-                    POSITIONS
-                  </span>
-                  <span className="font-headline text-headline-sm md:text-headline-md text-on-surface uppercase tabular-nums">
-                    PG • SG • SF • PF • C
-                  </span>
-                </div>
-                <div className="border-l border-outline pl-4">
-                  <span className="text-label-sm text-on-surface-muted uppercase block">
-                    CLOCK
-                  </span>
-                  <span className="font-headline text-headline-sm md:text-headline-md text-primary uppercase tabular-nums">
-                    {snap ? `${snap.bidDurationSeconds}S SHOT` : "SERVER SYNC"}
-                  </span>
-                </div>
-              </div>
-            </div>
+                  <span>ENTER AUCTION</span>
+                </Link>
 
-            {/* Right Broadcast Frame (5 cols) */}
-            <div className="lg:col-span-5 flex flex-col">
-              <div className="flex-1 flex flex-col border border-outline bg-surface-container-low rounded-sm overflow-hidden">
-                <div className="px-4 py-2.5 bg-surface-container border-b border-outline flex items-center justify-between text-label-sm uppercase tracking-widest">
-                  <span className="text-on-surface font-bold">
-                    {current ? "ON THE BLOCK" : "ARENA BROADCAST"}
+                <Link
+                  href="/players"
+                  className="inline-flex items-center justify-center gap-2 bg-[#0A0A0C]/80 text-on-surface border border-on-surface/50 px-6 py-3 rounded-sm uppercase tracking-wider font-label text-label-lg font-bold transition-colors duration-state-change hover:border-primary hover:text-primary"
+                >
+                  <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                    layers
                   </span>
-                  <span className="text-primary tabular-nums">
-                    {current
-                      ? `LOT #${String(stats?.lotNumber ?? 1).padStart(2, "0")}`
-                      : "IBL • FEED 01"}
-                  </span>
-                </div>
-
-                <div className="relative flex-1 min-h-[280px] sm:min-h-[340px] lg:min-h-[380px] bg-surface-container-lowest overflow-hidden">
-                  <img
-                    src={currentPhoto || "/images/hero-court.png"}
-                    alt={current ? current.name : "Intra Basketball League arena action"}
-                    className={`w-full h-full object-cover ${currentPhoto ? "object-top" : "object-center"}`}
-                  />
-
-                  {/* Broadcast Lower-Third Overlay */}
-                  <div className="absolute bottom-0 left-0 right-0 bg-surface-container-lowest/95 border-t-2 border-primary px-4 py-3 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <span className="text-[10px] text-primary uppercase tracking-[0.18em] block">
-                        {current
-                          ? `${POSITION_LABEL[current.position]}${
-                              current.jerseyNo !== null ? ` • #${current.jerseyNo}` : ""
-                            }`
-                          : "OFFICIAL DRAFT NIGHT"}
-                      </span>
-                      <span className="font-headline text-headline-md text-on-surface uppercase truncate block leading-tight">
-                        {current ? current.name : snap?.name || "INTRA BASKETBALL LEAGUE"}
-                      </span>
-                    </div>
-                    {current && (
-                      <div className="text-right border-l border-outline pl-3 shrink-0">
-                        <span className="text-[10px] text-on-surface-muted uppercase block">
-                          CURRENT BID
-                        </span>
-                        <span className="font-headline text-headline-md text-primary tabular-nums leading-tight">
-                          {formatMoney(snap?.currentBid ?? current.basePrice)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                  <span>BROWSE CATALOGUE</span>
+                </Link>
               </div>
             </div>
           </div>
@@ -273,89 +143,164 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* SCOREBOARD RULES BAND */}
-        <section className="border-b border-outline bg-surface-container-low">
-          <div className="max-w-[1440px] mx-auto grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-outline">
-            <div className="px-4 md:px-gutter-xl py-7 flex flex-col gap-1 border-r lg:border-r-0 border-outline">
-              <span className="text-label-sm text-on-surface-muted uppercase tracking-[0.18em]">
-                01 / TEAM PURSE CAP
-              </span>
-              <span className="font-headline text-display-md-mobile md:text-display-lg text-on-surface tabular-nums leading-none mt-1">
-                {snap ? formatMoney(snap.startingPurse) : "—"}
-              </span>
+        {/* AUCTION OVERVIEW — 4 Crisp Orange-Bordered Broadcast Stat Cards */}
+        <section id="rules" className="bg-[#0A0A0C] border-b border-outline">
+          <div className="max-w-[1440px] mx-auto px-4 md:px-gutter-xl py-8 md:py-10">
+            <div className="flex items-center justify-between gap-4 mb-5">
+              <div className="flex items-center gap-2.5">
+                <span className="material-symbols-outlined text-primary text-[22px]" aria-hidden="true">
+                  bolt
+                </span>
+                <h2 className="font-headline italic text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase tracking-wider">
+                  AUCTION OVERVIEW
+                </h2>
+              </div>
+              <Link
+                href="/results"
+                className="text-label-sm md:text-label-md uppercase font-label tracking-wider text-on-surface hover:text-primary whitespace-nowrap"
+              >
+                OFFICIAL CLUB RULES <span className="text-primary">→</span>
+              </Link>
             </div>
 
-            <div className="px-4 md:px-gutter-xl py-7 flex flex-col gap-1">
-              <span className="text-label-sm text-on-surface-muted uppercase tracking-[0.18em]">
-                02 / ROSTER LIMIT
-              </span>
-              <span className="font-headline text-display-md-mobile md:text-display-lg text-on-surface tabular-nums leading-none mt-1">
-                {snap ? `${snap.squadLimit} PLAYERS` : "—"}
-              </span>
-            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* TEAMS */}
+              <Link
+                href="/team"
+                className="group bg-[#121215] border border-primary/70 hover:border-primary px-6 py-5 rounded-sm flex items-center gap-5 transition-colors duration-state-change"
+              >
+                <span
+                  className="material-symbols-outlined text-primary text-[38px] shrink-0"
+                  aria-hidden="true"
+                >
+                  groups
+                </span>
+                <div className="min-w-0">
+                  <span className="font-headline text-[42px] leading-none text-on-surface tabular-nums block">
+                    {snap ? snap.teams.length : "—"}
+                  </span>
+                  <span className="text-label-sm uppercase tracking-[0.14em] text-on-surface-muted block mt-1">
+                    TEAMS
+                  </span>
+                </div>
+              </Link>
 
-            <div className="px-4 md:px-gutter-xl py-7 flex flex-col gap-1 border-r lg:border-r-0 border-outline">
-              <span className="text-label-sm text-on-surface-muted uppercase tracking-[0.18em]">
-                03 / REGISTERED POOL
-              </span>
-              <span className="font-headline text-display-md-mobile md:text-display-lg text-primary tabular-nums leading-none mt-1">
-                {snap ? `${totalPlayers} ATHLETES` : "—"}
-              </span>
-            </div>
+              {/* PLAYERS */}
+              <Link
+                href="/players"
+                className="group bg-[#121215] border border-primary/70 hover:border-primary px-6 py-5 rounded-sm flex items-center gap-5 transition-colors duration-state-change"
+              >
+                <span
+                  className="material-symbols-outlined text-primary text-[38px] shrink-0"
+                  aria-hidden="true"
+                >
+                  person
+                </span>
+                <div className="min-w-0">
+                  <span className="font-headline text-[42px] leading-none text-on-surface tabular-nums block">
+                    {snap ? totalPlayers : "—"}
+                  </span>
+                  <span className="text-label-sm uppercase tracking-[0.14em] text-on-surface-muted block mt-1">
+                    PLAYERS
+                  </span>
+                </div>
+              </Link>
 
-            <div className="px-4 md:px-gutter-xl py-7 flex flex-col gap-1">
-              <span className="text-label-sm text-on-surface-muted uppercase tracking-[0.18em]">
-                04 / MIN INCREMENT
-              </span>
-              <span className="font-headline text-display-md-mobile md:text-display-lg text-on-surface tabular-nums leading-none mt-1">
-                {snap ? formatMoney(snap.bidIncrement) : "—"}
-              </span>
+              {/* AUCTION STATUS */}
+              <Link
+                href="/auction"
+                className="group bg-[#121215] border border-primary/70 hover:border-primary px-6 py-5 rounded-sm flex items-center gap-5 transition-colors duration-state-change"
+              >
+                <span
+                  className="material-symbols-outlined text-primary text-[38px] shrink-0"
+                  aria-hidden="true"
+                >
+                  gavel
+                </span>
+                <div className="min-w-0">
+                  <span className="font-headline text-[34px] leading-none text-on-surface uppercase truncate block">
+                    {snap ? snap.status : "—"}
+                  </span>
+                  <span className="text-label-sm uppercase tracking-[0.14em] text-on-surface-muted block mt-1.5">
+                    AUCTION STATUS
+                  </span>
+                </div>
+              </Link>
+
+              {/* TOTAL PURSE */}
+              <Link
+                href="/results"
+                className="group bg-[#121215] border border-primary/70 hover:border-primary px-6 py-5 rounded-sm flex items-center gap-5 transition-colors duration-state-change"
+              >
+                <span
+                  className="material-symbols-outlined text-primary text-[38px] shrink-0"
+                  aria-hidden="true"
+                >
+                  database
+                </span>
+                <div className="min-w-0">
+                  <span className="font-headline text-[34px] leading-none text-on-surface tabular-nums truncate block">
+                    {snap
+                      ? totalPursePool !== null
+                        ? formatMoney(totalPursePool)
+                        : formatMoney(snap.startingPurse)
+                      : "—"}
+                  </span>
+                  <span className="text-label-sm uppercase tracking-[0.14em] text-on-surface-muted block mt-1.5">
+                    {totalPursePool !== null ? "TOTAL PURSE LEFT" : "PURSE PER TEAM"}
+                  </span>
+                </div>
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* FEATURED DRAFT BOARD (Real players from database) */}
-        <section className="border-b border-outline bg-surface">
-          <div className="max-w-[1440px] mx-auto px-4 md:px-gutter-xl py-12 md:py-16">
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-outline pb-4 mb-8">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
-                  <span className="text-label-sm text-primary uppercase tracking-[0.2em]">
-                    SCOUTING BOARD
+        {/* ACTIVE LOT BROADCAST STRIP (shown only when a real player is live) */}
+        {current && (
+          <section className="bg-surface-container-low border-b border-primary">
+            <div className="max-w-[1440px] mx-auto px-4 md:px-gutter-xl py-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-4 min-w-0">
+                <span className="bg-primary text-on-primary px-2.5 py-1 rounded-sm text-label-sm font-bold uppercase tracking-wider shrink-0">
+                  LIVE NOW
+                </span>
+                <div className="min-w-0">
+                  <span className="font-headline text-headline-md text-on-surface uppercase truncate block leading-none">
+                    {current.name}
+                    {current.jerseyNo !== null ? ` #${current.jerseyNo}` : ""} •{" "}
+                    {POSITION_LABEL[current.position]}
+                  </span>
+                  <span className="text-body-sm text-on-surface-muted tabular-nums">
+                    Current Bid: <strong className="text-primary">{formatMoney(snap?.currentBid ?? current.basePrice)}</strong>
+                    {snap?.leader ? ` • Leading: ${snap.leader.name}` : ""}
                   </span>
                 </div>
-                <h2 className="font-headline text-display-md-mobile md:text-display-md text-on-surface uppercase leading-none">
-                  DRAFT POOL
-                </h2>
               </div>
               <Link
-                href="/players"
-                className="text-label-md text-on-surface hover:text-primary uppercase tracking-wider border border-outline px-4 py-2 rounded-sm bg-surface-container-low"
+                href="/auction"
+                className="bg-primary text-on-primary px-6 py-2.5 rounded-sm font-label text-label-md font-bold uppercase tracking-wider hover:bg-burnt-orange hover:text-on-primary-container shrink-0"
               >
-                FULL CATALOGUE ({totalPlayers}) →
+                PLACE BID →
               </Link>
             </div>
+          </section>
+        )}
 
-            {featuredPlayers.length === 0 ? (
-              <div className="border border-outline bg-surface-container-low p-8 md:p-10 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <span className="font-headline text-headline-md text-on-surface uppercase block">
-                    PLAYER POOL NOT YET PUBLISHED
-                  </span>
-                  <p className="text-body-sm text-on-surface-muted mt-1">
-                    Register athletes individually or import via CSV from the IBL Admin Console.
-                  </p>
-                </div>
+        {/* FEATURED PLAYERS (only shown when real players exist) */}
+        {featuredPlayers.length > 0 && (
+          <section className="border-b border-outline bg-surface">
+            <div className="max-w-[1440px] mx-auto px-4 md:px-gutter-xl py-12">
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-outline pb-4 mb-6">
+                <h2 className="font-headline italic text-display-md-mobile md:text-headline-lg text-on-surface uppercase">
+                  DRAFT POOL
+                </h2>
                 <Link
-                  href="/admin"
-                  className="shrink-0 bg-surface-container-high border border-outline hover:border-primary px-5 py-2.5 rounded-sm text-label-md uppercase text-on-surface"
+                  href="/players"
+                  className="text-label-md text-primary hover:underline uppercase tracking-wider"
                 >
-                  OPEN ADMIN CONSOLE
+                  VIEW ALL ({totalPlayers}) →
                 </Link>
               </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {featuredPlayers.map((p) => {
                   const img = resolveMediaUrl(p.photoUrl);
                   const purchase = p.purchases?.[0];
@@ -381,7 +326,6 @@ export default function HomePage() {
                             {p.jerseyNo !== null ? `#${p.jerseyNo}` : p.position}
                           </span>
                         )}
-
                         <span
                           className={`absolute top-3 left-3 px-2 py-0.5 rounded-sm text-[10px] font-bold uppercase tracking-widest border ${
                             isLive
@@ -391,27 +335,22 @@ export default function HomePage() {
                               : "bg-surface-container-lowest border-outline text-on-surface"
                           }`}
                         >
-                          {isSold && purchase ? `SOLD • ${purchase.team.shortName}` : p.status === "PENDING" ? "UPCOMING" : p.status}
+                          {isSold && purchase
+                            ? `SOLD • ${purchase.team.shortName}`
+                            : p.status === "PENDING"
+                            ? "UPCOMING"
+                            : p.status}
                         </span>
-
-                        {p.jerseyNo !== null && (
-                          <span className="absolute bottom-2 right-3 font-headline text-[42px] leading-none text-on-surface/90 tabular-nums">
-                            #{p.jerseyNo}
-                          </span>
-                        )}
                       </div>
-
-                      <div className="p-4 flex flex-col gap-2 mt-auto">
-                        <span className="text-[10px] text-primary uppercase tracking-[0.18em]">
+                      <div className="p-4 flex flex-col gap-1 mt-auto">
+                        <span className="text-[10px] text-primary uppercase tracking-[0.16em]">
                           {POSITION_LABEL[p.position]}
                         </span>
-                        <h3 className="font-headline text-headline-md text-on-surface uppercase truncate group-hover:text-primary transition-colors">
+                        <h3 className="font-headline text-headline-md text-on-surface uppercase truncate group-hover:text-primary">
                           {p.name}
                         </h3>
-                        <div className="border-t border-outline-variant pt-2.5 mt-1 flex items-center justify-between text-label-sm uppercase tabular-nums">
-                          <span className="text-on-surface-muted">
-                            {isSold ? "FINAL" : "BASE"}
-                          </span>
+                        <div className="border-t border-outline-variant pt-2 mt-1 flex items-center justify-between text-label-sm uppercase tabular-nums">
+                          <span className="text-on-surface-muted">{isSold ? "FINAL" : "BASE"}</span>
                           <span className="text-on-surface font-semibold">
                             {formatMoney(isSold && purchase ? purchase.amount : p.basePrice)}
                           </span>
@@ -421,165 +360,78 @@ export default function HomePage() {
                   );
                 })}
               </div>
-            )}
-          </div>
-        </section>
-
-        {/* FRANCHISE DIRECTORY (Real teams from database) */}
-        <section className="relative overflow-hidden border-b border-outline bg-surface-container-lowest">
-          <div className="max-w-[1440px] mx-auto px-4 md:px-gutter-xl py-12 md:py-16">
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-outline pb-4 mb-8">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
-                  <span className="text-label-sm text-primary uppercase tracking-[0.2em]">
-                    LEAGUE STANDINGS
-                  </span>
-                </div>
-                <h2 className="font-headline text-display-md-mobile md:text-display-md text-on-surface uppercase leading-none">
-                  PARTICIPATING FRANCHISES
-                </h2>
-              </div>
-              <Link
-                href="/team"
-                className="text-label-md text-on-surface hover:text-primary uppercase tracking-wider border border-outline px-4 py-2 rounded-sm bg-surface-container-low"
-              >
-                TEAM DASHBOARDS →
-              </Link>
             </div>
+          </section>
+        )}
 
-            {!snap ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {[0, 1, 2].map((i) => (
-                  <div
-                    key={i}
-                    className="h-44 bg-surface-container-low border border-outline rounded-sm"
-                  />
-                ))}
-              </div>
-            ) : sortedTeams.length === 0 ? (
-              <div className="border border-outline bg-surface-container-low p-8 md:p-10 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <span className="font-headline text-headline-md text-on-surface uppercase block">
-                    NO FRANCHISES REGISTERED YET
-                  </span>
-                  <p className="text-body-sm text-on-surface-muted mt-1">
-                    Create participating teams and assign captains inside the IBL Admin Console.
-                  </p>
-                </div>
+        {/* PARTICIPATING TEAMS (only shown when real teams exist) */}
+        {sortedTeams.length > 0 && (
+          <section className="border-b border-outline bg-[#0A0A0C]">
+            <div className="max-w-[1440px] mx-auto px-4 md:px-gutter-xl py-12">
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-outline pb-4 mb-6">
+                <h2 className="font-headline italic text-display-md-mobile md:text-headline-lg text-on-surface uppercase">
+                  PARTICIPATING TEAMS
+                </h2>
                 <Link
-                  href="/admin"
-                  className="shrink-0 bg-surface-container-high border border-outline hover:border-primary px-5 py-2.5 rounded-sm text-label-md uppercase text-on-surface"
+                  href="/team"
+                  className="text-label-md text-primary hover:underline uppercase tracking-wider"
                 >
-                  REGISTER TEAMS
+                  VIEW TEAM ROSTERS →
                 </Link>
               </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
                 {sortedTeams.map((team, idx) => {
                   const captain = team.users?.[0]?.name || "Unassigned";
                   const slots = team._count?.purchases ?? 0;
-                  const isLeading = snap.currentLeaderId === team.id;
                   const pct =
-                    snap.startingPurse > 0
+                    snap && snap.startingPurse > 0
                       ? Math.max(0, Math.min(100, (team.purse / snap.startingPurse) * 100))
                       : 0;
                   return (
                     <Link
                       key={team.id}
                       href={`/team?teamId=${team.id}`}
-                      className={`group flex flex-col justify-between bg-surface-container-low border rounded-sm overflow-hidden transition-colors duration-state-change hover:border-primary ${
-                        isLeading ? "border-primary" : "border-outline"
-                      }`}
+                      className="flex flex-col justify-between bg-[#121215] border border-outline hover:border-primary rounded-sm p-5 gap-4 transition-colors duration-state-change"
                     >
-                      <div className="p-5 flex items-start justify-between gap-4">
-                        <div className="flex items-center gap-4 min-w-0">
-                          <div
-                            className={`w-14 h-14 shrink-0 flex items-center justify-center font-headline text-headline-md rounded-sm border ${
-                              isLeading || idx === 0
-                                ? "bg-primary border-primary text-on-primary"
-                                : "bg-surface-container border-outline text-on-surface"
-                            }`}
-                          >
-                            {team.shortName.slice(0, 3)}
-                          </div>
-                          <div className="min-w-0">
-                            <span className="text-[10px] text-on-surface-muted uppercase tracking-[0.18em] block">
-                              {isLeading ? "CURRENT LEADER" : `FRANCHISE ${String(idx + 1).padStart(2, "0")}`}
-                            </span>
-                            <h3 className="font-headline text-headline-md text-on-surface uppercase truncate leading-tight group-hover:text-primary transition-colors">
-                              {team.name}
-                            </h3>
-                            <p className="text-body-sm text-on-surface-muted truncate">
-                              Captain: {captain}
-                            </p>
-                          </div>
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div
+                          className={`w-12 h-12 shrink-0 flex items-center justify-center font-headline text-headline-sm rounded-sm ${
+                            idx === 0
+                              ? "bg-primary text-on-primary"
+                              : "bg-surface-container border border-outline text-on-surface"
+                          }`}
+                        >
+                          {team.shortName.slice(0, 3)}
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="font-headline text-headline-sm text-on-surface uppercase truncate">
+                            {team.name}
+                          </h3>
+                          <p className="text-body-sm text-on-surface-muted truncate">
+                            Captain: {captain}
+                          </p>
                         </div>
                       </div>
-
-                      <div className="px-5 pb-5 flex flex-col gap-3">
+                      <div className="flex flex-col gap-2">
                         <div className="h-1.5 w-full bg-surface-container-highest">
-                          <div
-                            className="h-full bg-primary"
-                            style={{ width: `${pct}%` }}
-                          />
+                          <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
                         </div>
-                        <div className="grid grid-cols-2 border-t border-outline-variant pt-3 gap-3">
-                          <div>
-                            <span className="text-[10px] text-on-surface-muted uppercase block">
-                              REMAINING PURSE
-                            </span>
-                            <span className="font-headline text-headline-sm text-primary tabular-nums">
-                              {formatMoney(team.purse)}
-                            </span>
-                          </div>
-                          <div className="text-right">
-                            <span className="text-[10px] text-on-surface-muted uppercase block">
-                              ROSTER SLOTS
-                            </span>
-                            <span className="font-headline text-headline-sm text-on-surface tabular-nums">
-                              {slots} / {snap.squadLimit}
-                            </span>
-                          </div>
+                        <div className="flex items-center justify-between text-label-sm uppercase tabular-nums">
+                          <span className="text-primary font-semibold">
+                            {formatMoney(team.purse)} LEFT
+                          </span>
+                          <span className="text-on-surface-muted">
+                            {slots} / {snap?.squadLimit ?? 8} SLOTS
+                          </span>
                         </div>
                       </div>
                     </Link>
                   );
                 })}
               </div>
-            )}
-          </div>
-        </section>
-
-        {/* CLOSING BROADCAST CALL TO ACTION */}
-        <section className="relative overflow-hidden bg-surface">
-          <div className="max-w-[1440px] mx-auto px-4 md:px-gutter-xl py-12 md:py-14 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-              <span className="text-label-sm text-primary uppercase tracking-[0.2em] block mb-2">
-                {current ? "ACTIVE BIDDING IN PROGRESS" : "INTRA BASKETBALL LEAGUE"}
-              </span>
-              <h2 className="font-headline text-display-md-mobile md:text-display-lg text-on-surface uppercase leading-[0.95]">
-                {current
-                  ? `${current.name} — ${formatMoney(snap?.currentBid ?? current.basePrice)}`
-                  : "THE CLOCK IS TICKING."}
-              </h2>
             </div>
-            <div className="flex flex-wrap gap-3 shrink-0">
-              <Link
-                href="/auction"
-                className="bg-primary text-on-primary px-7 py-3.5 rounded-sm font-label text-label-lg uppercase tracking-wider hover:bg-burnt-orange hover:text-on-primary-container transition-colors duration-state-change"
-              >
-                {current ? "BID NOW" : "OPEN LIVE ROOM"}
-              </Link>
-              <Link
-                href="/results"
-                className="bg-surface-container-low border border-outline text-on-surface px-6 py-3.5 rounded-sm font-label text-label-lg uppercase tracking-wider hover:border-on-surface transition-colors duration-state-change"
-              >
-                VIEW RESULTS
-              </Link>
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
 
       <BroadcastFooter />
