@@ -20,6 +20,16 @@ import {
 const CAPTAIN_TOKEN_KEY = "courtside_captain_token";
 const CAPTAIN_USER_KEY = "courtside_captain_user";
 
+function SlashAccents() {
+  return (
+    <span className="inline-flex items-center gap-1 ml-2 align-middle" aria-hidden="true">
+      <span className="w-1.5 h-3.5 bg-primary -skew-x-[20deg] inline-block" />
+      <span className="w-1.5 h-3.5 bg-primary/70 -skew-x-[20deg] inline-block" />
+      <span className="w-1.5 h-3.5 bg-primary/40 -skew-x-[20deg] inline-block" />
+    </span>
+  );
+}
+
 export default function LiveAuctionRoomPage() {
   const [snap, setSnap] = useState<AuctionSnapshot | null>(null);
   const [token, setToken] = useState("");
@@ -255,47 +265,95 @@ export default function LiveAuctionRoomPage() {
   const quickSteps = [minStep, minStep * 2, minStep * 4];
   const photoUrl = resolveMediaUrl(current?.photoUrl);
   const lotText = snap?.stats
-    ? `LOT #${String(snap.stats.lotNumber || 0).padStart(2, "0")} / ${snap.stats.totalPlayers}`
+    ? snap.stats.totalPlayers > 0
+      ? `LOT #${String(snap.stats.lotNumber || 0).padStart(2, "0")} / ${snap.stats.totalPlayers}`
+      : "STANDBY"
     : "STANDBY";
 
   const statusBadge = lastClosed && !current ? lastClosed.status : snap?.status || "OFFLINE";
+  const ctaLabel = !user
+    ? "SIGN IN AS CAPTAIN TO BID"
+    : !isCaptain
+    ? "CAPTAIN ACCESS REQUIRED"
+    : !current
+    ? "WAITING FOR PLAYER"
+    : isLeading
+    ? "YOU LEAD THIS BID"
+    : busy
+    ? "PLACING BID…"
+    : `PLACE BID — ${formatMoney(nextBidAmount)}`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-on-surface">
+    <div className="min-h-screen flex flex-col bg-[#0A0A0C] text-on-surface">
       <BroadcastHeader
         rightSlot={
-          <div className="flex items-center gap-gutter-sm border border-outline bg-surface-container-low px-3 py-1.5 rounded-sm">
-            <span
-              className={`w-2 h-2 inline-block ${
-                snap?.status === "LIVE" ? "bg-primary" : "bg-status-unsold"
-              }`}
-              aria-hidden="true"
-            />
-            <span className="text-label-md text-on-surface uppercase tabular-nums">{lotText}</span>
+          <div className="flex items-center gap-2.5">
+            <div className="hidden sm:flex items-center gap-2 border border-outline bg-[#121215] px-3 py-1.5 rounded-sm">
+              <span
+                className={`w-2 h-2 inline-block ${
+                  snap?.status === "LIVE" ? "bg-primary" : "bg-on-surface-muted"
+                }`}
+                aria-hidden="true"
+              />
+              <span className="text-label-sm font-label text-on-surface uppercase tabular-nums">
+                {lotText}
+              </span>
+            </div>
+            {user ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 border border-outline bg-[#121215] hover:border-primary px-3 py-1.5 rounded-sm text-label-sm uppercase text-on-surface transition-colors"
+              >
+                <span className="material-symbols-outlined text-[16px] text-primary">
+                  logout
+                </span>
+                <span className="hidden sm:inline">SIGN OUT</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowSignIn((v) => !v)}
+                className="inline-flex items-center gap-1.5 border border-primary/80 bg-[#121215] hover:bg-primary hover:text-on-primary px-3 py-1.5 rounded-sm text-label-sm font-label uppercase text-primary transition-colors"
+              >
+                <span className="material-symbols-outlined text-[16px]">person</span>
+                <span className="hidden sm:inline">CAPTAIN SIGN IN</span>
+              </button>
+            )}
           </div>
         }
       />
 
-      {/* Broadcast State Bar */}
-      <div className="bg-surface-container-low border-b border-outline">
-        <div className="max-w-[1440px] mx-auto px-3 md:px-gutter-xl py-2 md:py-2.5 flex items-center justify-between gap-2 md:gap-gutter-md">
-          <div className="flex items-center gap-2 md:gap-gutter-sm min-w-0">
-            <span className="hidden sm:inline text-label-md text-on-surface-muted uppercase">
+      {/* Broadcast State Strip */}
+      <div className="bg-[#0F0F12] border-b border-outline">
+        <div className="max-w-[1440px] mx-auto px-3 md:px-gutter-xl py-2 flex items-center justify-between gap-2 md:gap-gutter-md">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span
+              className={`w-2 h-2 inline-block shrink-0 ${
+                statusBadge === "LIVE"
+                  ? "bg-primary"
+                  : statusBadge === "SOLD"
+                  ? "bg-success"
+                  : "bg-primary/70"
+              }`}
+              aria-hidden="true"
+            />
+            <span className="hidden sm:inline text-label-sm text-on-surface-muted uppercase tracking-wider shrink-0">
               BROADCAST STATE:
             </span>
             <span
-              className={`px-2 py-0.5 md:px-2.5 md:py-1 rounded-sm uppercase font-label text-label-sm md:text-label-md shrink-0 ${
+              className={`px-2 py-0.5 rounded-sm uppercase font-label text-label-sm tracking-wider border shrink-0 ${
                 statusBadge === "LIVE"
-                  ? "bg-primary text-on-primary"
+                  ? "bg-primary border-primary text-on-primary"
                   : statusBadge === "SOLD"
-                  ? "bg-success text-on-success"
-                  : "bg-surface-container-highest text-on-surface border border-outline"
+                  ? "bg-success border-success text-on-success"
+                  : "bg-surface-container-highest border-outline text-on-surface"
               }`}
             >
               {statusBadge}
             </span>
             <span
-              className={`hidden sm:inline text-body-sm truncate ${
+              className={`text-body-sm truncate ${
                 notice.tone === "error"
                   ? "text-error"
                   : notice.tone === "success"
@@ -307,54 +365,22 @@ export default function LiveAuctionRoomPage() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2 md:gap-gutter-md shrink-0">
-            {user ? (
-              <>
-                <span className="hidden sm:inline text-label-md text-on-surface-muted uppercase">
-                  {isCaptain ? "YOUR TEAM: " : "SIGNED IN: "}
-                  <strong className="text-on-surface">{myTeam?.name || user.name}</strong>
-                </span>
-                {myTeam && (
-                  <span className="text-label-sm md:text-label-md text-on-surface-muted uppercase tabular-nums">
-                    <span className="hidden sm:inline">PURSE: </span>
-                    <strong className="text-primary">{formatMoney(myTeam.purse)}</strong>
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="text-label-sm uppercase text-on-surface-muted hover:text-on-surface border-l border-outline pl-2 md:pl-gutter-md"
-                >
-                  SIGN OUT
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setShowSignIn((v) => !v)}
-                className="bg-surface-container-high border border-outline hover:border-primary px-2.5 py-1 rounded-sm text-label-sm md:text-label-md uppercase text-on-surface transition-colors duration-state-change"
-              >
-                CAPTAIN SIGN IN
-              </button>
-            )}
-          </div>
-        </div>
-        <div
-          className={`sm:hidden px-3 pb-1.5 text-[11px] truncate ${
-            notice.tone === "error"
-              ? "text-error"
-              : notice.tone === "success"
-              ? "text-success"
-              : "text-on-surface-muted"
-          }`}
-        >
-          {notice.msg}
+          {user && myTeam && (
+            <div className="flex items-center gap-3 shrink-0 text-label-sm uppercase tabular-nums">
+              <span className="hidden sm:inline text-on-surface-muted">
+                TEAM: <strong className="text-on-surface">{myTeam.name}</strong>
+              </span>
+              <span className="text-on-surface-muted">
+                PURSE: <strong className="text-primary">{formatMoney(myTeam.purse)}</strong>
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Captain Sign-In Bar */}
+      {/* Inline Captain Sign-In Bar */}
       {showSignIn && !user && (
-        <div className="bg-surface-container border-b border-primary">
+        <div className="bg-[#121215] border-b border-primary">
           <form
             onSubmit={handleLogin}
             className="max-w-[1440px] mx-auto px-4 md:px-gutter-xl py-4 flex flex-wrap items-end gap-gutter-md"
@@ -367,7 +393,7 @@ export default function LiveAuctionRoomPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="captain@college.edu"
-                className="bg-surface-container-lowest border border-outline text-on-surface px-3 py-2 rounded-sm text-body-md focus:border-primary focus:outline-none"
+                className="bg-[#0A0A0C] border border-outline text-on-surface px-3 py-2 rounded-sm text-body-md focus:border-primary focus:outline-none"
               />
             </label>
             <label className="flex flex-col gap-1 flex-1 min-w-[200px]">
@@ -378,20 +404,20 @@ export default function LiveAuctionRoomPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
-                className="bg-surface-container-lowest border border-outline text-on-surface px-3 py-2 rounded-sm text-body-md focus:border-primary focus:outline-none"
+                className="bg-[#0A0A0C] border border-outline text-on-surface px-3 py-2 rounded-sm text-body-md focus:border-primary focus:outline-none"
               />
             </label>
             <button
               type="submit"
               disabled={busy}
-              className="bg-primary text-on-primary px-gutter-lg py-2.5 rounded-sm font-label text-label-lg uppercase hover:bg-burnt-orange hover:text-on-primary-container disabled:opacity-50"
+              className="bg-primary text-on-primary px-gutter-lg py-2.5 rounded-sm font-label text-label-md font-bold uppercase hover:bg-burnt-orange hover:text-on-primary-container disabled:opacity-50"
             >
               {busy ? "VERIFYING…" : "SIGN IN"}
             </button>
             <button
               type="button"
               onClick={() => setShowSignIn(false)}
-              className="border border-outline px-gutter-md py-2.5 rounded-sm font-label text-label-md uppercase text-on-surface-muted hover:text-on-surface"
+              className="border border-outline px-gutter-md py-2.5 rounded-sm font-label text-label-sm uppercase text-on-surface-muted hover:text-on-surface"
             >
               CLOSE
             </button>
@@ -399,521 +425,548 @@ export default function LiveAuctionRoomPage() {
         </div>
       )}
 
-      {/* Main 12-Column Broadcast Arena */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 md:px-gutter-xl py-3 md:py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-gutter-lg items-start pb-36 md:pb-gutter-xl">
-        {/* Left/Center Stage (8 cols) */}
-        <section className="lg:col-span-8 flex flex-col gap-4 md:gap-gutter-lg">
-          {/* Primary Broadcast Card */}
-          <div className="bg-surface-container-low border border-outline rounded-sm overflow-hidden">
-            {/* Mobile compact portrait-left + details-right layout */}
-            <div className="md:hidden">
-              <div className="grid grid-cols-[52%_48%] border-b border-outline">
-                <div className="relative bg-surface-container-lowest border-r border-outline aspect-[3/4] min-h-[250px] overflow-hidden">
-                  {photoUrl ? (
-                    <img
-                      src={photoUrl}
-                      alt={current?.name || "Player on the block"}
-                      className="w-full h-full object-cover object-top"
-                    />
-                  ) : (
-                    <div className="h-full flex flex-col items-center justify-center p-2 text-center">
-                      <span className="material-symbols-outlined text-headline-lg text-outline">
-                        sports_basketball
-                      </span>
-                      <span className="mt-1 text-[10px] uppercase text-on-surface-muted">
-                        NO PHOTO
-                      </span>
-                    </div>
-                  )}
-                  <span
-                    className={`absolute top-2 left-2 px-1.5 py-0.5 rounded-sm uppercase font-label text-[10px] tracking-wider border ${
-                      current && snap?.status === "LIVE"
-                        ? "bg-surface-container-lowest border-primary text-primary"
-                        : statusBadge === "SOLD"
-                        ? "bg-success border-success text-on-success"
-                        : "bg-surface-container-lowest border-outline text-on-surface-muted"
-                    }`}
-                  >
-                    {current ? snap?.status || "LIVE" : statusBadge}
-                  </span>
-                </div>
-
-                <div className="p-3 flex flex-col justify-between min-w-0 gap-2">
-                  <div className="min-w-0">
-                    <span className="text-[10px] text-primary uppercase block truncate">
-                      {current
-                        ? `${POSITION_LABEL[current.position]}${
-                            current.jerseyNo !== null ? ` • #${current.jerseyNo}` : ""
-                          }`
-                        : "AUCTION FLOOR"}
+      {/* Main Broadcast Arena */}
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 md:px-gutter-xl py-4 md:py-6 flex flex-col gap-4 md:gap-5 pb-36 md:pb-8">
+        {/* MOBILE: Compact Large Portrait + Console (preserved from approved mobile UX) */}
+        <div className="md:hidden bg-[#121215] border border-primary/50 rounded-sm overflow-hidden">
+          <div className="grid grid-cols-[52%_48%] border-b border-outline">
+            <div className="relative bg-[#0A0A0C] border-r border-outline aspect-[3/4] min-h-[250px] overflow-hidden">
+              {photoUrl ? (
+                <img
+                  src={photoUrl}
+                  alt={current?.name || "Player on the block"}
+                  className="w-full h-full object-cover object-top"
+                />
+              ) : (
+                <div className="relative h-full w-full flex flex-col items-center justify-center p-3 text-center">
+                  <img
+                    src="/images/hero-court.png"
+                    alt="Arena standby"
+                    className="absolute inset-0 h-full w-full object-cover opacity-30"
+                  />
+                  <div className="relative z-10 flex flex-col items-center">
+                    <span className="material-symbols-outlined text-headline-lg text-on-surface/80">
+                      play_circle
                     </span>
-                    <h1 className="font-headline text-[32px] leading-[1.0] text-on-surface uppercase mt-0.5 break-words">
-                      {current?.name ||
-                        (lastClosed ? lastClosed.playerName || "LOT CLOSED" : "STANDBY")}
-                    </h1>
-                    <span className="text-[11px] text-on-surface-muted uppercase tabular-nums block mt-1">
-                      BASE: <strong className="text-on-surface">{current ? formatMoney(current.basePrice) : "—"}</strong>
+                    <span className="mt-1 font-headline italic text-headline-sm uppercase text-on-surface leading-tight">
+                      WAITING FOR
+                      <br />
+                      <span className="text-primary">NEXT LOT</span>
                     </span>
                   </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <div className="bg-surface-container-lowest border border-outline px-2.5 py-2 rounded-sm">
-                      <span className="text-[10px] text-on-surface-muted uppercase block">
-                        {!current && lastClosed?.status === "SOLD" ? "FINAL PRICE" : "HIGHEST BID"}
-                      </span>
-                      <span className="font-headline text-[28px] leading-none text-primary tabular-nums block mt-0.5">
-                        {current
-                          ? formatMoney(displayBid)
-                          : lastClosed?.status === "SOLD"
-                          ? formatMoney(lastClosed.amount)
-                          : "—"}
-                      </span>
-                    </div>
-                    <div className="bg-surface-container-lowest border border-outline px-2.5 py-2 rounded-sm flex items-baseline justify-between">
-                      <span className="text-[10px] text-on-surface-muted uppercase">
-                        CLOCK
-                      </span>
-                      <span
-                        className={`font-headline text-[26px] leading-none tabular-nums ${
-                          current && seconds > 0 && seconds <= 5 ? "text-error" : "text-on-surface"
-                        }`}
-                      >
-                        00:{String(seconds).padStart(2, "0")}
-                      </span>
-                    </div>
-                  </div>
                 </div>
-              </div>
-
-              <div className="p-3 flex flex-col gap-2.5">
-                <div className="bg-surface-container border border-outline px-3 py-2 rounded-sm flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div
-                      className={`w-8 h-8 shrink-0 flex items-center justify-center font-headline text-label-lg rounded-sm ${
-                        snap?.leader
-                          ? "bg-primary text-on-primary"
-                          : "bg-surface-container-highest text-on-surface-muted border border-outline"
-                      }`}
-                    >
-                      {snap?.leader?.shortName || "—"}
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-[9px] text-on-surface-muted uppercase block">
-                        {!current && lastClosed?.status === "SOLD" ? "WINNING TEAM" : "LEADING TEAM"}
-                      </span>
-                      <span className="font-headline text-headline-sm text-on-surface uppercase truncate block leading-tight">
-                        {snap?.leader?.name ||
-                          (!current && lastClosed?.teamName) ||
-                          "NO BIDS YET"}
-                      </span>
-                    </div>
-                  </div>
-                  {snap?.leader?._count && (
-                    <span className="text-[11px] text-on-surface-muted uppercase tabular-nums shrink-0">
-                      {snap.leader._count.purchases}/{snap.squadLimit}
-                    </span>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  disabled={!canBid && Boolean(user)}
-                  onClick={() => (user ? placeBid(undefined) : setShowSignIn(true))}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary px-4 py-3 rounded-sm uppercase tracking-wider font-label disabled:opacity-40"
-                >
-                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                    gavel
-                  </span>
-                  <span className="font-headline text-headline-sm tracking-wider tabular-nums">
-                    {!user
-                      ? "SIGN IN AS CAPTAIN TO BID"
-                      : !isCaptain
-                      ? "CAPTAIN ACCESS REQUIRED"
-                      : !current
-                      ? "WAITING FOR PLAYER"
-                      : isLeading
-                      ? "YOU LEAD THIS BID"
-                      : busy
-                      ? "PLACING BID…"
-                      : `PLACE BID — ${formatMoney(nextBidAmount)}`}
-                  </span>
-                </button>
-
-                <div className="grid grid-cols-3 gap-2">
-                  {quickSteps.map((step) => (
-                    <button
-                      key={step}
-                      type="button"
-                      disabled={!canBid}
-                      onClick={() => placeBid(step)}
-                      className="bg-surface-container-high border border-outline text-on-surface py-2 rounded-sm font-label text-label-sm uppercase tabular-nums disabled:opacity-40"
-                    >
-                      +{step.toLocaleString("en-US")} CR
-                    </button>
-                  ))}
-                </div>
-              </div>
+              )}
+              <span
+                className={`absolute top-2 left-2 px-1.5 py-0.5 rounded-sm uppercase font-label text-[10px] tracking-wider border ${
+                  current && snap?.status === "LIVE"
+                    ? "bg-[#0A0A0C] border-primary text-primary"
+                    : statusBadge === "SOLD"
+                    ? "bg-success border-success text-on-success"
+                    : "bg-[#0A0A0C] border-outline text-on-surface-muted"
+                }`}
+              >
+                {current ? snap?.status || "LIVE" : statusBadge}
+              </span>
             </div>
 
-            {/* Desktop Stitch broadcast layout (md+) */}
-            <div className="hidden md:grid md:grid-cols-12">
-              <div className="md:col-span-6 bg-surface-container-lowest md:border-r border-outline relative flex flex-col justify-between overflow-hidden min-h-[460px]">
-                <div className="relative h-full min-h-[460px] w-full overflow-hidden">
-                  {photoUrl ? (
-                    <img
-                      src={photoUrl}
-                      alt={current?.name || "Player on the block"}
-                      className="w-full h-full object-cover object-top min-h-[460px] max-h-[540px]"
-                    />
-                  ) : (
-                    <div className="h-full flex flex-col items-center justify-center p-gutter-lg text-center">
-                      <span className="material-symbols-outlined text-display-md text-outline">
-                        sports_basketball
-                      </span>
-                      <span className="mt-2 text-label-md uppercase text-on-surface-muted">
-                        {current ? "NO PHOTO UPLOADED" : "WAITING FOR NEXT LOT"}
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="absolute top-gutter-md left-gutter-md">
-                    <span
-                      className={`px-3 py-1.5 rounded-sm uppercase font-label text-label-lg tracking-wider border ${
-                        current && snap?.status === "LIVE"
-                          ? "bg-surface-container-lowest border-primary text-primary"
-                          : statusBadge === "SOLD"
-                          ? "bg-success border-success text-on-success"
-                          : "bg-surface-container-lowest border-outline text-on-surface-muted"
-                      }`}
-                    >
-                      {current ? snap?.status || "LIVE" : statusBadge}
-                    </span>
-                  </div>
-                </div>
-
-                {current && (
-                  <div className="border border-outline absolute bottom-gutter-md left-gutter-md right-gutter-md bg-surface-container-lowest p-gutter-md flex items-center justify-between">
-                    <div>
-                      <span className="text-label-sm text-on-surface-muted uppercase block">
-                        POSITION
-                      </span>
-                      <span className="font-headline text-headline-sm text-on-surface uppercase">
-                        {POSITION_LABEL[current.position]}
-                      </span>
-                    </div>
-                    <div className="text-right border-l border-outline pl-gutter-md">
-                      <span className="text-label-sm text-on-surface-muted uppercase block">
-                        JERSEY
-                      </span>
-                      <span className="font-headline text-headline-md text-primary tabular-nums">
-                        {current.jerseyNo !== null ? `#${current.jerseyNo}` : "—"}
-                      </span>
-                    </div>
-                  </div>
-                )}
+            <div className="p-3 flex flex-col justify-between min-w-0 gap-2">
+              <div className="min-w-0">
+                <span className="text-[10px] text-primary uppercase block truncate">
+                  {current
+                    ? `${POSITION_LABEL[current.position]}${
+                        current.jerseyNo !== null ? ` • #${current.jerseyNo}` : ""
+                      }`
+                    : "AUCTION FLOOR"}
+                </span>
+                <h1 className="font-headline italic text-[32px] leading-[1.0] text-on-surface uppercase mt-0.5 break-words">
+                  {current?.name ||
+                    (lastClosed ? lastClosed.playerName || "LOT CLOSED" : "STANDBY")}
+                </h1>
+                <span className="text-[11px] text-on-surface-muted uppercase tabular-nums block mt-1">
+                  BASE:{" "}
+                  <strong className="text-on-surface">
+                    {current ? formatMoney(current.basePrice) : "—"}
+                  </strong>
+                </span>
               </div>
 
-              <div className="md:col-span-6 p-gutter-lg flex flex-col justify-between gap-gutter-lg">
-                <div className="border-b border-outline-variant pb-gutter-md flex items-start justify-between gap-gutter-md">
-                  <div className="min-w-0">
-                    <span className="text-label-md text-primary uppercase block mb-gutter-xs">
-                      {current ? `ON THE BLOCK • ${lotText}` : "AUCTION FLOOR"}
-                    </span>
-                    <h1 className="font-headline text-display-lg text-on-surface uppercase truncate">
-                      {current?.name || (lastClosed ? lastClosed.playerName || "LOT CLOSED" : "STANDBY")}
-                    </h1>
-                  </div>
-                  <div className="text-right bg-surface-container border border-outline px-3 py-2 rounded-sm shrink-0">
-                    <span className="text-label-sm text-on-surface-muted uppercase block">
-                      BASE PRICE
-                    </span>
-                    <span className="text-on-surface text-title-lg font-semibold tabular-nums">
-                      {current ? formatMoney(current.basePrice) : "—"}
-                    </span>
-                  </div>
+              <div className="flex flex-col gap-1.5">
+                <div className="bg-[#0A0A0C] border border-primary/50 px-2.5 py-2 rounded-sm">
+                  <span className="text-[10px] text-on-surface-muted uppercase block">
+                    {!current && lastClosed?.status === "SOLD" ? "FINAL PRICE" : "HIGHEST BID"}
+                  </span>
+                  <span className="font-headline text-[28px] leading-none text-primary tabular-nums block mt-0.5">
+                    {current
+                      ? formatMoney(displayBid)
+                      : lastClosed?.status === "SOLD"
+                      ? formatMoney(lastClosed.amount)
+                      : "—"}
+                  </span>
                 </div>
-
-                <div className="grid grid-cols-2 gap-gutter-md">
-                  <div className="bg-surface-container-lowest border border-outline p-gutter-md rounded-sm flex flex-col justify-between">
-                    <span className="text-label-md text-on-surface-muted uppercase">
-                      {!current && lastClosed?.status === "SOLD" ? "FINAL HAMMER PRICE" : "CURRENT HIGHEST BID"}
-                    </span>
-                    <span className="font-headline text-display-md text-primary tabular-nums mt-gutter-xs">
-                      {current
-                        ? formatMoney(displayBid)
-                        : lastClosed?.status === "SOLD"
-                        ? formatMoney(lastClosed.amount)
-                        : "—"}
-                    </span>
-                  </div>
-
-                  <div className="bg-surface-container-lowest border border-outline p-gutter-md rounded-sm flex flex-col justify-between">
-                    <span className="text-label-md text-on-surface-muted uppercase">
-                      CLOCK REMAINING
-                    </span>
-                    <div className="flex items-baseline gap-gutter-sm mt-gutter-xs">
-                      <span
-                        className={`font-headline text-display-md tabular-nums ${
-                          current && seconds > 0 && seconds <= 5 ? "text-error" : "text-on-surface"
-                        }`}
-                      >
-                        00:{String(seconds).padStart(2, "0")}
-                      </span>
-                      <span className="text-label-sm text-on-surface-muted uppercase">SEC</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-surface-container border border-outline p-gutter-md rounded-sm flex items-center justify-between gap-gutter-md">
-                  <div className="flex items-center gap-gutter-md min-w-0">
-                    <div
-                      className={`w-11 h-11 shrink-0 flex items-center justify-center font-headline text-headline-sm rounded-sm ${
-                        snap?.leader
-                          ? "bg-primary text-on-primary"
-                          : "bg-surface-container-highest text-on-surface-muted border border-outline"
-                      }`}
-                    >
-                      {snap?.leader?.shortName || "—"}
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-label-sm text-on-surface-muted uppercase block">
-                        {!current && lastClosed?.status === "SOLD" ? "WINNING TEAM" : "LEADING TEAM"}
-                      </span>
-                      <span className="font-headline text-headline-sm text-on-surface uppercase truncate block">
-                        {snap?.leader?.name ||
-                          (!current && lastClosed?.teamName) ||
-                          "NO BIDS YET"}
-                      </span>
-                    </div>
-                  </div>
-                  {snap?.leader?._count && (
-                    <span className="text-label-md text-on-surface-muted uppercase tabular-nums shrink-0">
-                      {snap.leader._count.purchases} / {snap.squadLimit} SLOTS
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex flex-col gap-gutter-sm pt-gutter-xs">
-                  <button
-                    type="button"
-                    disabled={!canBid && Boolean(user)}
-                    onClick={() => (user ? placeBid(undefined) : setShowSignIn(true))}
-                    className="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-lg py-4 rounded-sm uppercase tracking-wider font-label transition-colors duration-state-change ease-state-change hover:bg-burnt-orange hover:text-on-primary-container disabled:opacity-40 disabled:cursor-not-allowed"
+                <div className="bg-[#0A0A0C] border border-primary/50 px-2.5 py-2 rounded-sm flex items-baseline justify-between">
+                  <span className="text-[10px] text-on-surface-muted uppercase">CLOCK</span>
+                  <span
+                    className={`font-headline text-[26px] leading-none tabular-nums ${
+                      current && seconds > 0 && seconds <= 5 ? "text-error" : "text-on-surface"
+                    }`}
                   >
-                    <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                      gavel
-                    </span>
-                    <span className="font-headline text-headline-sm tracking-wider tabular-nums">
-                      {!user
-                        ? "SIGN IN AS CAPTAIN TO BID"
-                        : !isCaptain
-                        ? "CAPTAIN ACCESS REQUIRED"
-                        : !current
-                        ? "WAITING FOR PLAYER"
-                        : isLeading
-                        ? "YOU LEAD THIS BID"
-                        : busy
-                        ? "PLACING BID…"
-                        : `PLACE BID — ${formatMoney(nextBidAmount)}`}
-                    </span>
-                  </button>
-
-                  <div className="grid grid-cols-3 gap-gutter-sm">
-                    {quickSteps.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        disabled={!canBid}
-                        onClick={() => placeBid(step)}
-                        className="bg-surface-container-high hover:bg-surface-container-highest border border-outline text-on-surface py-2.5 rounded-sm font-label text-label-md uppercase tabular-nums transition-colors duration-state-change disabled:opacity-40 disabled:cursor-not-allowed"
-                      >
-                        +{step.toLocaleString("en-US")} CR
-                      </button>
-                    ))}
-                  </div>
+                    00:{String(seconds).padStart(2, "0")}
+                  </span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Recent Bid History */}
-          <div className="bg-surface-container-low border border-outline rounded-sm overflow-hidden">
-            <div className="px-gutter-md py-3 border-b border-outline flex items-center justify-between bg-surface-container-lowest">
-              <h2 className="font-headline text-headline-sm text-on-surface uppercase">
-                RECENT BID HISTORY
-              </h2>
-              <span className="text-label-md text-on-surface-muted uppercase tabular-nums">
-                {snap?.recentBids?.length || 0} LOGGED
-              </span>
-            </div>
-            <div className="divide-y divide-outline-variant">
-              {!snap?.recentBids?.length ? (
-                <div className="px-gutter-md py-6 text-body-sm text-on-surface-muted text-center">
-                  No bids placed yet for this lot.
+          <div className="p-3 flex flex-col gap-2.5">
+            <div className="bg-[#0A0A0C] border border-outline px-3 py-2 rounded-sm flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="material-symbols-outlined text-primary text-[24px] shrink-0">
+                  shield
+                </span>
+                <div className="min-w-0">
+                  <span className="text-[9px] text-on-surface-muted uppercase block">
+                    {!current && lastClosed?.status === "SOLD" ? "WINNING TEAM" : "LEADING TEAM"}
+                  </span>
+                  <span className="font-headline text-headline-sm text-on-surface uppercase truncate block leading-tight">
+                    {snap?.leader?.name ||
+                      (!current && lastClosed?.teamName) ||
+                      "NO BIDS YET"}
+                  </span>
                 </div>
-              ) : (
-                snap.recentBids.map((b, idx) => (
-                  <div
-                    key={b.id}
-                    className={`px-gutter-md py-3 flex items-center justify-between ${
-                      idx === 0 ? "bg-surface-container" : ""
-                    }`}
-                  >
-                    <div className="flex items-center gap-gutter-md">
-                      <span
-                        className={`px-2 py-0.5 rounded-sm uppercase text-label-sm ${
-                          idx === 0
-                            ? "bg-surface-container-lowest border border-primary text-primary"
-                            : "bg-surface-container-high text-on-surface-muted"
-                        }`}
-                      >
-                        {idx === 0 ? "LEADING" : "BID"}
-                      </span>
-                      <span className="text-body-md text-on-surface font-semibold">
-                        {b.team?.name || "Team"}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-gutter-lg">
-                      <span className="text-body-sm text-on-surface-muted tabular-nums">
-                        {formatRelativeTime(b.createdAt)}
-                      </span>
-                      <span
-                        className={`text-title-md font-semibold tabular-nums ${
-                          idx === 0 ? "text-primary" : "text-on-surface"
-                        }`}
-                      >
-                        {formatMoney(b.amount)}
-                      </span>
-                    </div>
-                  </div>
-                ))
+              </div>
+              {snap?.leader?._count && (
+                <span className="text-[11px] text-on-surface-muted uppercase tabular-nums shrink-0">
+                  {snap.leader._count.purchases}/{snap.squadLimit}
+                </span>
               )}
             </div>
-          </div>
-        </section>
 
-        {/* Right Side Panel (4 cols) */}
-        <aside className="lg:col-span-4 flex flex-col gap-gutter-lg">
-          {/* Team Purse Standings */}
-          <div className="border border-outline bg-surface-container-low rounded-sm overflow-hidden">
-            <div className="px-gutter-md py-3 border-b border-outline flex items-center justify-between bg-surface-container-lowest">
-              <h2 className="font-headline text-headline-sm text-on-surface uppercase">
-                TEAM PURSE STANDINGS
-              </h2>
-              <span className="text-label-sm text-on-surface-muted uppercase">
-                {sortedTeams.length} CLUBS
+            <button
+              type="button"
+              disabled={!canBid && Boolean(user)}
+              onClick={() => (user ? placeBid(undefined) : setShowSignIn(true))}
+              className="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary px-4 py-3 rounded-sm uppercase tracking-wider font-label font-bold disabled:opacity-40"
+            >
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                gavel
               </span>
+              <span className="font-headline text-headline-sm tracking-wider tabular-nums">
+                {ctaLabel}
+              </span>
+            </button>
+
+            <div className="grid grid-cols-3 gap-2">
+              {quickSteps.map((step) => (
+                <button
+                  key={step}
+                  type="button"
+                  disabled={!canBid}
+                  onClick={() => placeBid(step)}
+                  className="bg-[#0A0A0C] border border-outline text-on-surface py-2 rounded-sm font-label text-label-sm uppercase tabular-nums disabled:opacity-40"
+                >
+                  +{step.toLocaleString("en-US")} CR
+                </button>
+              ))}
             </div>
-            <table className="w-full text-left border-collapse">
-              <thead className="bg-surface-container-lowest border-b border-outline">
-                <tr>
-                  <th className="px-gutter-md py-2.5 text-label-sm text-on-surface-muted uppercase">
-                    TEAM
-                  </th>
-                  <th className="px-gutter-md py-2.5 text-label-sm text-on-surface-muted uppercase text-right">
-                    PURSE
-                  </th>
-                  <th className="px-gutter-md py-2.5 text-label-sm text-on-surface-muted uppercase text-right">
-                    SLOTS
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-outline-variant">
-                {sortedTeams.map((t) => {
-                  const leading = snap?.currentLeaderId === t.id;
-                  return (
-                    <tr key={t.id} className={leading ? "bg-surface-container" : ""}>
-                      <td className="px-gutter-md py-3 text-body-sm text-on-surface font-semibold">
-                        <Link href={`/team?teamId=${t.id}`} className="hover:text-primary">
-                          {t.name}
-                        </Link>
-                      </td>
-                      <td
-                        className={`px-gutter-md py-3 text-body-sm text-right tabular-nums font-semibold ${
-                          leading ? "text-primary" : "text-on-surface"
-                        }`}
-                      >
-                        {formatMoney(t.purse)}
-                      </td>
-                      <td className="px-gutter-md py-3 text-body-sm text-on-surface-muted text-right tabular-nums">
-                        {t._count?.purchases ?? 0}/{snap?.squadLimit ?? 8}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          </div>
+        </div>
+
+        {/* DESKTOP: 3-Column Reference Broadcast Grid */}
+        <div className="hidden md:grid md:grid-cols-12 gap-5 items-stretch">
+          {/* LEFT: Spotlight / Waiting For Next Lot (4 cols) */}
+          <div className="md:col-span-5 lg:col-span-4 relative border border-primary/50 bg-[#0A0A0C] rounded-sm overflow-hidden min-h-[430px] flex flex-col">
+            {photoUrl ? (
+              <img
+                src={photoUrl}
+                alt={current?.name || "Player on the block"}
+                className="w-full h-full object-cover object-top flex-1"
+              />
+            ) : (
+              <div className="relative flex-1 flex flex-col items-center justify-center p-8 text-center">
+                <img
+                  src="/images/hero-court.png"
+                  alt="Intra Basketball League arena"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,12,0.55)_0%,rgba(10,10,12,0.45)_50%,rgba(10,10,12,0.85)_100%)]"
+                />
+                <div className="relative z-10 flex flex-col items-center">
+                  <span className="material-symbols-outlined text-[46px] text-on-surface/90">
+                    play_circle
+                  </span>
+                  <p className="mt-3 font-headline italic text-[28px] leading-[1.0] uppercase text-on-surface tracking-wider">
+                    WAITING FOR
+                  </p>
+                  <p className="font-headline italic text-[40px] leading-[0.95] uppercase text-primary tracking-wider">
+                    NEXT LOT
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Status corner tag */}
+            <span
+              className={`absolute top-3.5 left-3.5 px-2.5 py-1 rounded-sm uppercase font-label text-label-sm tracking-wider border ${
+                current && snap?.status === "LIVE"
+                  ? "bg-[#0A0A0C] border-primary text-primary"
+                  : statusBadge === "SOLD"
+                  ? "bg-success border-success text-on-success"
+                  : "bg-[#0A0A0C] border-outline text-on-surface"
+              }`}
+            >
+              {current ? snap?.status || "LIVE" : statusBadge}
+            </span>
+
+            {/* Bottom position/jersey plate when a player is active */}
+            {current && (
+              <div className="absolute bottom-3.5 left-3.5 right-3.5 bg-[#0A0A0C]/95 border border-outline px-4 py-2.5 flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] text-on-surface-muted uppercase block">
+                    POSITION
+                  </span>
+                  <span className="font-headline text-headline-sm text-on-surface uppercase">
+                    {POSITION_LABEL[current.position]}
+                  </span>
+                </div>
+                <div className="text-right border-l border-outline pl-4">
+                  <span className="text-[10px] text-on-surface-muted uppercase block">
+                    JERSEY
+                  </span>
+                  <span className="font-headline text-headline-md text-primary tabular-nums">
+                    {current.jerseyNo !== null ? `#${current.jerseyNo}` : "—"}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Upcoming Player Queue */}
-          <div className="bg-surface-container-low border border-outline rounded-sm overflow-hidden">
-            <div className="px-gutter-md py-3 border-b border-outline flex items-center justify-between bg-surface-container-lowest">
-              <h2 className="font-headline text-headline-sm text-on-surface uppercase">
-                UPCOMING PLAYER QUEUE
-              </h2>
-              <Link href="/players" className="text-label-sm text-primary hover:underline uppercase">
-                FULL POOL
-              </Link>
+          {/* CENTER: Auction Floor Console (4.5 -> 5 cols) */}
+          <div className="md:col-span-7 lg:col-span-5 border border-primary/50 bg-[#121215] rounded-sm p-5 flex flex-col justify-between gap-4">
+            {/* Title + Base Price */}
+            <div className="flex items-start justify-between gap-4 border-b border-outline-variant pb-4">
+              <div className="min-w-0">
+                <span className="text-label-sm italic font-semibold text-primary uppercase tracking-[0.16em] block">
+                  {current ? `ON THE BLOCK • ${lotText}` : "AUCTION FLOOR"}
+                </span>
+                <h1 className="font-headline italic text-[52px] leading-[0.95] text-on-surface uppercase truncate mt-1">
+                  {current?.name ||
+                    (lastClosed ? lastClosed.playerName || "LOT CLOSED" : "STANDBY")}
+                  {!current && <SlashAccents />}
+                </h1>
+              </div>
+              <div className="bg-[#0A0A0C] border border-outline px-4 py-2 rounded-sm text-center shrink-0">
+                <span className="text-[10px] text-on-surface-muted uppercase tracking-wider block">
+                  BASE PRICE
+                </span>
+                <span className="font-headline text-headline-sm text-on-surface tabular-nums">
+                  {current ? formatMoney(current.basePrice) : "—"}
+                </span>
+              </div>
             </div>
-            <div className="divide-y divide-outline-variant">
-              {upcoming.length === 0 ? (
-                <div className="p-gutter-md text-body-sm text-on-surface-muted text-center">
-                  No upcoming players in queue.
+
+            {/* Bid & Clock KPIs */}
+            <div className="grid grid-cols-2 gap-3.5">
+              <div className="bg-[#0A0A0C] border border-primary/60 px-4 py-3.5 rounded-sm flex items-center gap-3">
+                <span className="material-symbols-outlined text-primary text-[30px] shrink-0">
+                  gavel
+                </span>
+                <div className="min-w-0">
+                  <span className="text-[10px] text-on-surface-muted uppercase tracking-wider block">
+                    {!current && lastClosed?.status === "SOLD"
+                      ? "FINAL HAMMER PRICE"
+                      : "CURRENT HIGHEST BID"}
+                  </span>
+                  <span className="font-headline text-[34px] leading-tight text-on-surface tabular-nums block truncate">
+                    {current
+                      ? formatMoney(displayBid)
+                      : lastClosed?.status === "SOLD"
+                      ? formatMoney(lastClosed.amount)
+                      : "—"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="bg-[#0A0A0C] border border-primary/60 px-4 py-3.5 rounded-sm flex items-center gap-3">
+                <span className="material-symbols-outlined text-primary text-[30px] shrink-0">
+                  timer
+                </span>
+                <div className="min-w-0">
+                  <span className="text-[10px] text-on-surface-muted uppercase tracking-wider block">
+                    CLOCK REMAINING
+                  </span>
+                  <div className="flex items-baseline gap-1.5">
+                    <span
+                      className={`font-headline text-[34px] leading-tight tabular-nums ${
+                        current && seconds > 0 && seconds <= 5 ? "text-error" : "text-on-surface"
+                      }`}
+                    >
+                      00:{String(seconds).padStart(2, "0")}
+                    </span>
+                    <span className="text-[11px] text-on-surface-muted uppercase">SEC</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Leading Team */}
+            <div className="bg-[#0A0A0C] border border-primary/50 px-4 py-3.5 rounded-sm flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className="material-symbols-outlined text-primary text-[32px] shrink-0">
+                  shield
+                </span>
+                <div className="min-w-0">
+                  <span className="text-[10px] text-on-surface-muted uppercase tracking-wider block">
+                    {!current && lastClosed?.status === "SOLD" ? "WINNING TEAM" : "LEADING TEAM"}
+                  </span>
+                  <span className="font-headline text-headline-md text-on-surface uppercase truncate block leading-tight">
+                    {snap?.leader?.name ||
+                      (!current && lastClosed?.teamName) ||
+                      "NO BIDS YET"}
+                  </span>
+                </div>
+              </div>
+              {snap?.leader?._count && (
+                <span className="text-label-sm text-on-surface-muted uppercase tabular-nums shrink-0">
+                  {snap.leader._count.purchases} / {snap.squadLimit} SLOTS
+                </span>
+              )}
+            </div>
+
+            {/* Bid Action Controls */}
+            <div className="flex flex-col gap-2.5 pt-1">
+              <button
+                type="button"
+                disabled={!canBid && Boolean(user)}
+                onClick={() => (user ? placeBid(undefined) : setShowSignIn(true))}
+                className="w-full inline-flex items-center justify-center gap-2.5 bg-primary text-on-primary px-6 py-3.5 rounded-sm uppercase tracking-wider font-label font-bold transition-colors duration-state-change hover:bg-burnt-orange hover:text-on-primary-container disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                  gavel
+                </span>
+                <span className="font-headline text-headline-sm tracking-wider tabular-nums">
+                  {ctaLabel}
+                </span>
+              </button>
+
+              <div className="grid grid-cols-3 gap-2.5">
+                {quickSteps.map((step) => (
+                  <button
+                    key={step}
+                    type="button"
+                    disabled={!canBid}
+                    onClick={() => placeBid(step)}
+                    className="bg-[#0A0A0C] hover:border-primary border border-outline text-on-surface py-2.5 rounded-sm font-label text-label-md font-bold uppercase tabular-nums transition-colors duration-state-change disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    +{step.toLocaleString("en-US")} CR
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT: Standings & Upcoming Queue (3 cols) */}
+          <aside className="md:col-span-12 lg:col-span-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
+            {/* Team Purse Standings */}
+            <div className="border border-primary/50 bg-[#121215] rounded-sm overflow-hidden flex flex-col">
+              <div className="px-4 py-2.5 border-b border-outline bg-[#0F0F12] flex items-center justify-between">
+                <h2 className="font-headline italic text-headline-sm text-on-surface uppercase tracking-wider">
+                  TEAM PURSE STANDINGS
+                </h2>
+                <span className="text-[10px] text-on-surface-muted uppercase tabular-nums">
+                  {sortedTeams.length} CLUBS
+                </span>
+              </div>
+
+              {sortedTeams.length === 0 ? (
+                <div className="flex-1 px-4 py-8 flex flex-col items-center justify-center text-center gap-2">
+                  <span className="material-symbols-outlined text-[32px] text-on-surface-muted/70">
+                    groups
+                  </span>
+                  <span className="text-label-sm uppercase text-on-surface-muted tracking-wider">
+                    NO TEAMS REGISTERED YET
+                  </span>
                 </div>
               ) : (
-                upcoming.map((p, idx) => {
-                  const img = resolveMediaUrl(p.photoUrl);
-                  return (
-                    <Link
-                      key={p.id}
-                      href={`/players/${p.id}`}
-                      className="p-gutter-md flex items-center justify-between gap-gutter-md hover:bg-surface-container transition-colors duration-state-change"
-                    >
-                      <div className="flex items-center gap-gutter-md min-w-0">
-                        <div className="w-12 h-14 shrink-0 border border-outline rounded-sm bg-surface-container-lowest overflow-hidden flex items-center justify-center text-label-sm text-on-surface-muted">
-                          {img ? (
-                            <img src={img} alt={p.name} className="w-full h-full object-cover object-top" />
-                          ) : (
-                            p.position
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <span
-                            className={`text-label-sm uppercase block tabular-nums ${
-                              idx === 0 ? "text-primary" : "text-on-surface-muted"
+                <table className="w-full text-left border-collapse">
+                  <thead className="bg-[#0A0A0C] border-b border-outline text-[10px] text-on-surface-muted uppercase">
+                    <tr>
+                      <th className="px-3 py-2">#</th>
+                      <th className="px-2 py-2">TEAM</th>
+                      <th className="px-2 py-2 text-right">PURSE</th>
+                      <th className="px-3 py-2 text-right">SLOTS</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-outline-variant text-body-sm">
+                    {sortedTeams.map((t, idx) => {
+                      const leading = snap?.currentLeaderId === t.id;
+                      return (
+                        <tr key={t.id} className={leading ? "bg-surface-container" : ""}>
+                          <td className="px-3 py-2 text-on-surface-muted tabular-nums">
+                            {idx + 1}
+                          </td>
+                          <td className="px-2 py-2 font-semibold text-on-surface truncate max-w-[110px]">
+                            <Link href={`/team?teamId=${t.id}`} className="hover:text-primary">
+                              {t.shortName}
+                            </Link>
+                          </td>
+                          <td
+                            className={`px-2 py-2 text-right tabular-nums font-semibold ${
+                              leading ? "text-primary" : "text-on-surface"
                             }`}
                           >
-                            {idx === 0 ? "UP NEXT" : `QUEUE #${idx + 1}`}
-                            {p.jerseyNo !== null ? ` • #${p.jerseyNo}` : ""}
-                          </span>
-                          <span className="text-title-md text-on-surface block truncate">
-                            {p.name}
-                          </span>
-                          <span className="text-body-sm text-on-surface-muted">
-                            {POSITION_LABEL[p.position]}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <span className="text-label-sm text-on-surface-muted uppercase block">
-                          BASE
-                        </span>
-                        <span className="text-title-md text-on-surface font-semibold tabular-nums">
-                          {formatMoney(p.basePrice)}
-                        </span>
-                      </div>
-                    </Link>
-                  );
-                })
+                            {formatMoney(t.purse)}
+                          </td>
+                          <td className="px-3 py-2 text-on-surface-muted text-right tabular-nums">
+                            {t._count?.purchases ?? 0}/{snap?.squadLimit ?? 8}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               )}
             </div>
+
+            {/* Upcoming Player Queue */}
+            <div className="border border-primary/50 bg-[#121215] rounded-sm overflow-hidden flex flex-col">
+              <div className="px-4 py-2.5 border-b border-outline bg-[#0F0F12] flex items-center justify-between">
+                <h2 className="font-headline italic text-headline-sm text-on-surface uppercase tracking-wider">
+                  UPCOMING PLAYER QUEUE
+                </h2>
+                <Link
+                  href="/players"
+                  className="text-[10px] font-bold text-primary hover:underline uppercase"
+                >
+                  FULL POOL
+                </Link>
+              </div>
+
+              {upcoming.length === 0 ? (
+                <div className="flex-1 px-4 py-8 flex flex-col items-center justify-center text-center gap-2">
+                  <span className="material-symbols-outlined text-[32px] text-on-surface-muted/70">
+                    checkroom
+                  </span>
+                  <span className="text-label-sm uppercase text-on-surface-muted tracking-wider">
+                    NO UPCOMING PLAYERS IN QUEUE
+                  </span>
+                </div>
+              ) : (
+                <div className="divide-y divide-outline-variant">
+                  {upcoming.slice(0, 4).map((p, idx) => {
+                    const img = resolveMediaUrl(p.photoUrl);
+                    return (
+                      <Link
+                        key={p.id}
+                        href={`/players/${p.id}`}
+                        className="px-3 py-2.5 flex items-center justify-between gap-2 hover:bg-surface-container transition-colors"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-9 h-10 shrink-0 border border-outline rounded-sm bg-[#0A0A0C] overflow-hidden flex items-center justify-center text-[10px] text-on-surface-muted">
+                            {img ? (
+                              <img
+                                src={img}
+                                alt={p.name}
+                                className="w-full h-full object-cover object-top"
+                              />
+                            ) : (
+                              p.position
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <span
+                              className={`text-[9px] uppercase block tabular-nums ${
+                                idx === 0 ? "text-primary" : "text-on-surface-muted"
+                              }`}
+                            >
+                              {idx === 0 ? "UP NEXT" : `QUEUE #${idx + 1}`}
+                            </span>
+                            <span className="text-body-sm font-semibold text-on-surface block truncate">
+                              {p.name}
+                            </span>
+                          </div>
+                        </div>
+                        <span className="text-[11px] text-on-surface-muted font-semibold tabular-nums shrink-0">
+                          {formatMoney(p.basePrice)}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </aside>
+        </div>
+
+        {/* FULL-WIDTH: Recent Bid History */}
+        <section className="border border-primary/50 bg-[#121215] rounded-sm overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-outline bg-[#0F0F12] flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-primary text-[18px]">history</span>
+              <h2 className="font-headline italic text-headline-sm text-on-surface uppercase tracking-wider">
+                RECENT BID HISTORY
+              </h2>
+            </div>
+            <span className="text-[10px] text-on-surface-muted uppercase tabular-nums">
+              {snap?.recentBids?.length || 0} LOGGED
+            </span>
           </div>
-        </aside>
+
+          {!snap?.recentBids?.length ? (
+            <div className="px-4 py-8 flex flex-col items-center justify-center text-center gap-2">
+              <span className="material-symbols-outlined text-[30px] text-on-surface-muted/70">
+                gavel
+              </span>
+              <span className="text-label-sm uppercase text-on-surface-muted tracking-wider">
+                NO BIDS PLACED YET FOR THIS LOT.
+              </span>
+            </div>
+          ) : (
+            <div className="divide-y divide-outline-variant">
+              {snap.recentBids.map((b, idx) => (
+                <div
+                  key={b.id}
+                  className={`px-4 py-2.5 flex items-center justify-between ${
+                    idx === 0 ? "bg-surface-container" : ""
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`px-2 py-0.5 rounded-sm uppercase text-[10px] font-bold ${
+                        idx === 0
+                          ? "bg-[#0A0A0C] border border-primary text-primary"
+                          : "bg-surface-container-high text-on-surface-muted"
+                      }`}
+                    >
+                      {idx === 0 ? "LEADING" : "BID"}
+                    </span>
+                    <span className="text-body-sm text-on-surface font-semibold">
+                      {b.team?.name || "Team"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-5">
+                    <span className="text-body-sm text-on-surface-muted tabular-nums">
+                      {formatRelativeTime(b.createdAt)}
+                    </span>
+                    <span
+                      className={`text-title-md font-semibold tabular-nums ${
+                        idx === 0 ? "text-primary" : "text-on-surface"
+                      }`}
+                    >
+                      {formatMoney(b.amount)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </main>
 
-      {/* Sticky Mobile Bid Bar (always accessible above bottom nav) */}
+      {/* Sticky Mobile Bid Bar */}
       {current && (
-        <div className="md:hidden fixed bottom-16 left-0 right-0 z-20 bg-surface-container-lowest border-t border-primary px-3 py-2 flex items-center justify-between gap-2.5">
+        <div className="md:hidden fixed bottom-16 left-0 right-0 z-20 bg-[#0A0A0C] border-t border-primary px-3 py-2 flex items-center justify-between gap-2.5">
           <div className="min-w-0">
             <span className="text-[10px] text-on-surface-muted uppercase block tabular-nums">
               BID •{" "}
