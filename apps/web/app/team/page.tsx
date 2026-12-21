@@ -56,16 +56,13 @@ function TeamDashboardInner() {
       .finally(() => setLoading(false));
   }, [requestedTeamId]);
 
-  const loadTeamDetail = useCallback(
-    (teamId: string) => {
-      if (!teamId) return;
-      setError(null);
-      apiFetch<TeamDetailResponse>(`/auctions/${AUCTION_ID}/teams/${teamId}/public`)
-        .then(setDetail)
-        .catch((e) => setError(e.message));
-    },
-    []
-  );
+  const loadTeamDetail = useCallback((teamId: string) => {
+    if (!teamId) return;
+    setError(null);
+    apiFetch<TeamDetailResponse>(`/auctions/${AUCTION_ID}/teams/${teamId}/public`)
+      .then(setDetail)
+      .catch((e) => setError(e.message));
+  }, []);
 
   useEffect(() => {
     loadTeamDetail(selectedTeamId);
@@ -101,206 +98,408 @@ function TeamDashboardInner() {
   const captainNames = team?.users.map((u) => u.name).join(", ") || "Unassigned";
 
   return (
-    <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 md:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl pb-24 md:pb-gutter-xl">
-      {/* Team Switcher */}
-      {teams.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline pb-gutter-sm">
-          <div className="flex flex-wrap gap-gutter-sm">
+    <>
+      {/* Hero Banner Strip */}
+      <section className="relative overflow-hidden border-b border-outline bg-[#0A0A0C]">
+        <img
+          src="/images/hero-court.png"
+          alt="Intra Basketball League arena"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[75%_25%] opacity-40"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(10,10,12,0.96)_0%,rgba(10,10,12,0.88)_45%,rgba(10,10,12,0.35)_100%)]"
+        />
+        <div className="relative z-10 max-w-[1440px] mx-auto px-4 md:px-gutter-xl py-8 md:py-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
+            <span
+              className="w-1.5 h-16 md:h-20 bg-primary -skew-x-[12deg] shrink-0"
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
+              <span className="text-label-sm md:text-label-md italic font-semibold tracking-[0.22em] text-on-surface uppercase block">
+                FRANCHISE DASHBOARD
+              </span>
+              <h1 className="font-headline italic text-[40px] sm:text-[52px] md:text-[64px] leading-[0.92] uppercase mt-1 truncate">
+                {team ? (
+                  <>
+                    <span className="text-on-surface">{team.name} </span>
+                    <span className="text-primary">({team.shortName})</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-on-surface">TEAM </span>
+                    <span className="text-primary">ROSTERS</span>
+                  </>
+                )}
+              </h1>
+              <p className="text-body-sm md:text-body-md text-on-surface-muted mt-1.5">
+                {team
+                  ? `Captain: ${captainNames} • ${filledCount} of ${squadLimit} Roster Slots Filled`
+                  : "Track franchise purses, squad depth, and live bidding activity."}
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/results"
+            className="text-label-sm md:text-label-md uppercase font-label tracking-wider text-on-surface hover:text-primary border border-outline bg-[#121215] px-4 py-2 rounded-sm shrink-0"
+          >
+            FULL RESULTS <span className="text-primary">→</span>
+          </Link>
+        </div>
+      </section>
+
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 md:px-gutter-xl py-6 md:py-8 flex flex-col gap-6 pb-24 md:pb-10">
+        {/* Team Switcher */}
+        {teams.length > 0 && (
+          <div className="flex flex-wrap gap-2 border-b border-outline pb-4">
             {teams.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => handleSelectTeam(t.id)}
-                className={`px-gutter-md py-2 rounded-sm text-label-md uppercase font-label border transition-colors duration-state-change ${
+                className={`px-4 py-2 rounded-sm text-label-sm uppercase font-label font-bold border transition-colors duration-state-change ${
                   selectedTeamId === t.id
                     ? "bg-primary border-primary text-on-primary"
-                    : "bg-surface-container-low border-outline text-on-surface-muted hover:text-on-surface"
+                    : "bg-[#121215] border-outline text-on-surface-muted hover:text-on-surface hover:border-primary/60"
                 }`}
               >
                 {t.shortName} • {t.name}
               </button>
             ))}
           </div>
-          <Link href="/results" className="text-label-md text-primary uppercase hover:underline">
-            FULL RESULTS →
-          </Link>
-        </div>
-      )}
+        )}
 
-      {error && (
-        <div className="border border-error bg-surface-container-low p-gutter-md text-body-sm text-error">
-          {error}
-        </div>
-      )}
+        {error && (
+          <div className="border border-error bg-[#121215] p-gutter-md rounded-sm text-body-sm text-error">
+            {error}
+          </div>
+        )}
 
-      {loading || !detail || !team || !auction ? (
-        <div className="border border-outline bg-surface-container-low p-gutter-xl rounded-sm text-center text-body-md text-on-surface-muted">
-          {loading ? "Loading team roster…" : "No teams registered yet."}
-        </div>
-      ) : (
-        <>
-          {/* Team Identity Header */}
-          <section className="bg-surface-container-low border border-outline rounded-sm p-gutter-lg flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
-            <div className="flex items-center gap-gutter-lg min-w-0">
-              <div className="w-16 h-16 shrink-0 bg-primary text-on-primary flex items-center justify-center font-headline text-headline-lg rounded-sm">
-                {team.shortName.slice(0, 3)}
-              </div>
-              <div className="min-w-0">
-                <span className="text-label-md text-primary uppercase block mb-gutter-xs">
-                  FRANCHISE ROSTER &amp; PURSE
-                </span>
-                <h1 className="font-headline text-display-md-mobile md:text-display-md text-on-surface uppercase truncate">
-                  {team.name}
-                </h1>
-                <p className="text-body-md text-on-surface-muted">
-                  Captain: {captainNames} • {filledCount} of {squadLimit} Roster Slots Filled
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
-              <div className="bg-surface-container-lowest border border-outline p-gutter-md rounded-sm">
-                <span className="text-label-sm text-on-surface-muted uppercase block">
-                  REMAINING PURSE
-                </span>
-                <span className="font-headline text-headline-lg-mobile md:text-headline-lg text-primary tabular-nums">
-                  {formatMoney(team.purse)}
-                </span>
-              </div>
-              <div className="bg-surface-container-lowest border border-outline p-gutter-md rounded-sm">
-                <span className="text-label-sm text-on-surface-muted uppercase block">
-                  TOTAL SPENT
-                </span>
-                <span className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface tabular-nums">
-                  {formatMoney(detail.totalSpent)}
-                </span>
-              </div>
-              <div className="bg-surface-container-lowest border border-outline p-gutter-md rounded-sm">
-                <span className="text-label-sm text-on-surface-muted uppercase block">
-                  STARTING CAP
-                </span>
-                <span className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface tabular-nums">
-                  {formatMoney(auction.startingPurse)}
-                </span>
-              </div>
-              <div className="bg-surface-container-lowest border border-outline p-gutter-md rounded-sm">
-                <span className="text-label-sm text-on-surface-muted uppercase block">
-                  MAX LEGAL BID
-                </span>
-                <span className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface tabular-nums">
-                  {formatMoney(detail.maxLegalBid ?? team.purse)}
-                </span>
-              </div>
+        {loading ? (
+          <div className="h-64 bg-[#121215] border border-outline rounded-sm" />
+        ) : !detail || !team || !auction ? (
+          <section className="relative overflow-hidden border border-outline bg-[#0F0F12] rounded-sm min-h-[300px] flex flex-col items-center justify-center p-8 text-center">
+            <img
+              src="/images/hero-court.png"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom opacity-20"
+            />
+            <div className="relative z-10 flex flex-col items-center gap-3">
+              <span className="material-symbols-outlined text-[48px] text-on-surface-muted">
+                shield
+              </span>
+              <h2 className="font-headline italic text-headline-lg text-on-surface uppercase tracking-wider">
+                NO TEAMS REGISTERED
+              </h2>
+              <p className="text-body-sm text-on-surface-muted max-w-md">
+                Create participating teams and assign captains inside the Admin Console.
+              </p>
+              <Link
+                href="/admin"
+                className="mt-2 inline-flex items-center gap-2 bg-primary text-on-primary px-6 py-2.5 rounded-sm font-label text-label-md font-bold uppercase tracking-wider hover:bg-burnt-orange hover:text-on-primary-container"
+              >
+                OPEN ADMIN CONSOLE
+              </Link>
             </div>
           </section>
+        ) : (
+          <>
+            {/* 4 Orange-Bordered KPI Cards */}
+            <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
+                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                  database
+                </span>
+                <div className="min-w-0">
+                  <span className="font-headline text-[34px] leading-none text-primary tabular-nums block truncate">
+                    {formatMoney(team.purse)}
+                  </span>
+                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                    REMAINING PURSE
+                  </span>
+                </div>
+              </div>
 
-          {/* Position-Wise Squad Composition */}
-          <section>
-            <div className="flex items-baseline justify-between mb-gutter-md border-b border-outline-variant pb-gutter-sm">
-              <h2 className="font-headline text-headline-md text-on-surface uppercase">
-                POSITION-WISE SQUAD COMPOSITION
-              </h2>
-              <span className="text-label-md text-on-surface-muted uppercase tabular-nums">
-                {filledCount} ACQUIRED • {openSlots} OPEN
-              </span>
-            </div>
+              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
+                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                  payments
+                </span>
+                <div className="min-w-0">
+                  <span className="font-headline text-[34px] leading-none text-on-surface tabular-nums block truncate">
+                    {formatMoney(detail.totalSpent)}
+                  </span>
+                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                    TOTAL SPENT
+                  </span>
+                </div>
+              </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md">
-              {POSITIONS.map((pos) => {
-                const count = detail.byPosition[pos] ?? 0;
-                return (
-                  <div
-                    key={pos}
-                    className="bg-surface-container-low border border-outline p-gutter-md rounded-sm flex items-center justify-between"
-                  >
-                    <div>
-                      <span className="text-label-sm text-on-surface-muted uppercase block">
-                        {POSITION_LABEL[pos]}
-                      </span>
-                      <span className="font-headline text-headline-md text-on-surface tabular-nums">
-                        {count}
-                      </span>
-                    </div>
-                    <span
-                      className={`px-2 py-1 rounded-sm uppercase text-label-sm ${
-                        count > 0
-                          ? "bg-success text-on-success"
-                          : "bg-surface-container-high text-on-surface-muted"
+              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
+                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                  gavel
+                </span>
+                <div className="min-w-0">
+                  <span className="font-headline text-[34px] leading-none text-on-surface tabular-nums block truncate">
+                    {formatMoney(detail.maxLegalBid ?? team.purse)}
+                  </span>
+                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                    MAX LEGAL BID
+                  </span>
+                </div>
+              </div>
+
+              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
+                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                  groups
+                </span>
+                <div className="min-w-0">
+                  <span className="font-headline text-[34px] leading-none text-on-surface tabular-nums block">
+                    {filledCount} / {squadLimit}
+                  </span>
+                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                    ROSTER SLOTS
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            {/* Position-Wise Squad Composition */}
+            <section>
+              <div className="flex items-center justify-between mb-3 border-b border-outline pb-2">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-primary text-[20px]">bolt</span>
+                  <h2 className="font-headline italic text-headline-md text-on-surface uppercase tracking-wider">
+                    POSITION-WISE SQUAD COMPOSITION
+                  </h2>
+                </div>
+                <span className="text-label-sm text-on-surface-muted uppercase tabular-nums">
+                  {filledCount} ACQUIRED • {openSlots} OPEN
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                {POSITIONS.map((pos) => {
+                  const count = detail.byPosition[pos] ?? 0;
+                  return (
+                    <div
+                      key={pos}
+                      className={`bg-[#121215] border p-4 rounded-sm flex items-center justify-between ${
+                        count > 0 ? "border-primary/70" : "border-outline"
                       }`}
                     >
-                      {count > 0 ? "ACTIVE" : "OPEN"}
+                      <div>
+                        <span className="text-[10px] text-on-surface-muted uppercase block tracking-wider">
+                          {POSITION_LABEL[pos]}
+                        </span>
+                        <span className="font-headline text-headline-lg text-on-surface tabular-nums leading-none mt-1 block">
+                          {count}
+                        </span>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-sm uppercase text-[10px] font-bold ${
+                          count > 0
+                            ? "bg-success text-on-success"
+                            : "bg-surface-container-high text-on-surface-muted"
+                        }`}
+                      >
+                        {count > 0 ? "ACTIVE" : "OPEN"}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Acquired Roster & Purchase History */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <section className="lg:col-span-8 border border-primary/50 bg-[#121215] rounded-sm overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-outline bg-[#0F0F12] flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-primary text-[18px]">
+                      checkroom
+                    </span>
+                    <h2 className="font-headline italic text-headline-sm text-on-surface uppercase tracking-wider">
+                      ACQUIRED PLAYER ROSTER
+                    </h2>
+                  </div>
+                  <span className="text-[10px] text-on-surface-muted uppercase tabular-nums">
+                    {filledCount} SIGNED
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse min-w-[540px]">
+                    <thead className="bg-[#0A0A0C] border-b border-outline text-[10px] text-on-surface-muted uppercase">
+                      <tr>
+                        <th className="px-4 py-2.5">JERSEY</th>
+                        <th className="px-4 py-2.5">PLAYER</th>
+                        <th className="px-4 py-2.5">POSITION</th>
+                        <th className="px-4 py-2.5 text-right">BASE</th>
+                        <th className="px-4 py-2.5 text-right">SOLD</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-outline-variant">
+                      {team.purchases.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={5}
+                            className="px-4 py-10 text-center text-label-sm uppercase text-on-surface-muted"
+                          >
+                            No players acquired yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        team.purchases.map((pur) => (
+                          <tr key={pur.id} className="hover:bg-surface-container">
+                            <td className="px-4 py-3 font-headline text-headline-sm text-primary tabular-nums">
+                              {pur.player.jerseyNo !== null ? `#${pur.player.jerseyNo}` : "—"}
+                            </td>
+                            <td className="px-4 py-3 text-body-md text-on-surface font-semibold">
+                              <Link
+                                href={`/players/${pur.player.id}`}
+                                className="hover:text-primary"
+                              >
+                                {pur.player.name}
+                              </Link>
+                            </td>
+                            <td className="px-4 py-3 text-body-sm text-on-surface-muted">
+                              {POSITION_LABEL[pur.player.position]}
+                            </td>
+                            <td className="px-4 py-3 text-body-sm text-on-surface-muted text-right tabular-nums">
+                              {formatMoney(pur.player.basePrice)}
+                            </td>
+                            <td className="px-4 py-3 text-body-md text-success text-right tabular-nums font-semibold">
+                              {formatMoney(pur.amount)}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <aside className="lg:col-span-4 border border-primary/50 bg-[#121215] rounded-sm overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-outline bg-[#0F0F12] flex items-center justify-between">
+                  <h2 className="font-headline italic text-headline-sm text-on-surface uppercase tracking-wider">
+                    PURCHASE LEDGER
+                  </h2>
+                  <span className="text-[10px] text-on-surface-muted uppercase">
+                    CAP {formatMoney(auction.startingPurse)}
+                  </span>
+                </div>
+
+                <div className="divide-y divide-outline-variant">
+                  {team.purchases.length === 0 ? (
+                    <div className="p-6 text-label-sm uppercase text-on-surface-muted text-center">
+                      No transactions recorded.
+                    </div>
+                  ) : (
+                    team.purchases.map((pur, idx) => (
+                      <div key={pur.id} className="px-4 py-3 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <span
+                            className={`text-[10px] uppercase block tabular-nums ${
+                              idx === 0 ? "text-primary" : "text-on-surface-muted"
+                            }`}
+                          >
+                            ACQUIRED • {pur.player.position}
+                          </span>
+                          <span className="text-body-sm text-on-surface font-semibold block truncate">
+                            {pur.player.name}
+                            {pur.player.jerseyNo !== null ? ` (#${pur.player.jerseyNo})` : ""}
+                          </span>
+                        </div>
+                        <span className="text-body-md text-on-surface font-semibold tabular-nums shrink-0">
+                          -{formatMoney(pur.amount)}
+                        </span>
+                      </div>
+                    ))
+                  )}
+
+                  <div className="px-4 py-3 flex items-center justify-between bg-[#0A0A0C]">
+                    <span className="text-label-sm text-on-surface-muted uppercase">
+                      AVAILABLE PURSE
+                    </span>
+                    <span className="font-headline text-headline-sm text-primary tabular-nums">
+                      {formatMoney(team.purse)}
                     </span>
                   </div>
-                );
-              })}
+                </div>
+              </aside>
             </div>
-          </section>
 
-          {/* Acquired Roster & Ledger */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-            <section className="lg:col-span-8">
-              <div className="flex items-baseline justify-between mb-gutter-md">
-                <h2 className="font-headline text-headline-md text-on-surface uppercase">
-                  ACQUIRED PLAYER ROSTER
-                </h2>
-                <span className="text-label-md text-on-surface-muted uppercase tabular-nums">
-                  {filledCount} SIGNED
+            {/* Team Bidding History */}
+            <section className="border border-primary/50 bg-[#121215] rounded-sm overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-outline bg-[#0F0F12] flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-primary text-[18px]">
+                    history
+                  </span>
+                  <h2 className="font-headline italic text-headline-sm text-on-surface uppercase tracking-wider">
+                    TEAM BIDDING HISTORY
+                  </h2>
+                  <span className="px-2 py-0.5 bg-[#0A0A0C] border border-primary/50 text-[10px] uppercase text-primary font-bold">
+                    LIVE • {auction.status}
+                  </span>
+                </div>
+                <span className="text-[10px] text-on-surface-muted uppercase tabular-nums">
+                  {detail.bidHistory?.length || 0} BIDS
                 </span>
               </div>
-
-              <div className="border border-outline bg-surface-container-low rounded-sm overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[540px]">
-                  <thead className="bg-surface-container-lowest border-b border-outline">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse min-w-[520px]">
+                  <thead className="bg-[#0A0A0C] border-b border-outline text-[10px] text-on-surface-muted uppercase">
                     <tr>
-                      <th className="px-gutter-md py-3 text-label-md text-on-surface-muted uppercase">
-                        JERSEY
-                      </th>
-                      <th className="px-gutter-md py-3 text-label-md text-on-surface-muted uppercase">
-                        PLAYER
-                      </th>
-                      <th className="px-gutter-md py-3 text-label-md text-on-surface-muted uppercase">
-                        POSITION
-                      </th>
-                      <th className="px-gutter-md py-3 text-label-md text-on-surface-muted uppercase text-right">
-                        BASE PRICE
-                      </th>
-                      <th className="px-gutter-md py-3 text-label-md text-on-surface-muted uppercase text-right">
-                        SOLD PRICE
-                      </th>
+                      <th className="px-4 py-2.5">PLAYER</th>
+                      <th className="px-4 py-2.5">OUTCOME</th>
+                      <th className="px-4 py-2.5 text-right">TIME</th>
+                      <th className="px-4 py-2.5 text-right">AMOUNT</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant">
-                    {team.purchases.length === 0 ? (
+                    {!detail.bidHistory?.length ? (
                       <tr>
                         <td
-                          colSpan={5}
-                          className="px-gutter-md py-10 text-center text-body-sm text-on-surface-muted"
+                          colSpan={4}
+                          className="px-4 py-8 text-center text-label-sm uppercase text-on-surface-muted"
                         >
-                          No players acquired yet.
+                          No bids placed by this team yet.
                         </td>
                       </tr>
                     ) : (
-                      team.purchases.map((pur) => (
-                        <tr key={pur.id} className="hover:bg-surface-container">
-                          <td className="px-gutter-md py-3 font-headline text-headline-sm text-primary tabular-nums">
-                            {pur.player.jerseyNo !== null ? `#${pur.player.jerseyNo}` : "—"}
-                          </td>
-                          <td className="px-gutter-md py-3 text-body-md text-on-surface font-semibold">
-                            <Link
-                              href={`/players/${pur.player.id}`}
-                              className="hover:text-primary"
-                            >
-                              {pur.player.name}
+                      detail.bidHistory.map((b) => (
+                        <tr key={b.id} className="hover:bg-surface-container">
+                          <td className="px-4 py-3 text-body-sm text-on-surface font-semibold">
+                            <Link href={`/players/${b.player.id}`} className="hover:text-primary">
+                              {b.player.name}
+                              {b.player.jerseyNo !== null ? ` (#${b.player.jerseyNo})` : ""}
                             </Link>
+                            <span className="ml-2 text-on-surface-muted font-normal">
+                              {b.player.position}
+                            </span>
                           </td>
-                          <td className="px-gutter-md py-3 text-body-sm text-on-surface-muted">
-                            {POSITION_LABEL[pur.player.position]}
+                          <td className="px-4 py-3">
+                            <span
+                              className={`px-2 py-0.5 rounded-sm uppercase text-[10px] font-bold ${
+                                b.outcome === "WON"
+                                  ? "bg-success text-on-success"
+                                  : b.outcome === "LEADING"
+                                  ? "bg-primary text-on-primary"
+                                  : "bg-surface-container-highest text-on-surface-muted"
+                              }`}
+                            >
+                              {b.outcome}
+                            </span>
                           </td>
-                          <td className="px-gutter-md py-3 text-body-sm text-on-surface-muted text-right tabular-nums">
-                            {formatMoney(pur.player.basePrice)}
+                          <td className="px-4 py-3 text-body-sm text-on-surface-muted text-right tabular-nums">
+                            {formatRelativeTime(b.createdAt)}
                           </td>
-                          <td className="px-gutter-md py-3 text-body-md text-on-surface text-right tabular-nums font-semibold">
-                            {formatMoney(pur.amount)}
+                          <td className="px-4 py-3 text-body-sm text-on-surface font-semibold text-right tabular-nums">
+                            {formatMoney(b.amount)}
                           </td>
                         </tr>
                       ))
@@ -309,152 +508,24 @@ function TeamDashboardInner() {
                 </table>
               </div>
             </section>
-
-            {/* Purchase History Ledger */}
-            <aside className="lg:col-span-4">
-              <div className="flex items-baseline justify-between mb-gutter-md">
-                <h2 className="font-headline text-headline-md text-on-surface uppercase">
-                  PURCHASE HISTORY
-                </h2>
-                <span className="text-label-md text-on-surface-muted uppercase">LEDGER</span>
-              </div>
-
-              <div className="bg-surface-container-low border border-outline rounded-sm divide-y divide-outline-variant">
-                {team.purchases.length === 0 ? (
-                  <div className="p-gutter-md text-body-sm text-on-surface-muted text-center">
-                    No transactions recorded.
-                  </div>
-                ) : (
-                  team.purchases.map((pur, idx) => (
-                    <div key={pur.id} className="p-gutter-md flex items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <span
-                          className={`text-label-sm uppercase block tabular-nums ${
-                            idx === 0 ? "text-primary" : "text-on-surface-muted"
-                          }`}
-                        >
-                          ACQUIRED • {pur.player.position}
-                        </span>
-                        <span className="text-body-md text-on-surface font-semibold block truncate">
-                          {pur.player.name}
-                          {pur.player.jerseyNo !== null ? ` (#${pur.player.jerseyNo})` : ""}
-                        </span>
-                      </div>
-                      <span className="text-title-md text-on-surface font-semibold tabular-nums shrink-0">
-                        -{formatMoney(pur.amount)}
-                      </span>
-                    </div>
-                  ))
-                )}
-
-                <div className="p-gutter-md flex items-center justify-between bg-surface-container-lowest">
-                  <span className="text-label-md text-on-surface-muted uppercase">
-                    AVAILABLE PURSE
-                  </span>
-                  <span className="text-title-lg text-primary font-semibold tabular-nums">
-                    {formatMoney(team.purse)}
-                  </span>
-                </div>
-              </div>
-            </aside>
-          </div>
-          {/* Bidding History (Won & Outbid) */}
-          <section className="bg-surface-container-low border border-outline rounded-sm overflow-hidden">
-            <div className="px-gutter-md py-3 border-b border-outline flex items-center justify-between bg-surface-container-lowest">
-              <div className="flex items-center gap-gutter-sm">
-                <h2 className="font-headline text-headline-sm text-on-surface uppercase">
-                  TEAM BIDDING HISTORY
-                </h2>
-                <span className="px-2 py-0.5 bg-surface-container border border-outline text-label-sm uppercase text-primary">
-                  LIVE • {auction.status}
-                </span>
-              </div>
-              <span className="text-label-sm text-on-surface-muted uppercase tabular-nums">
-                {detail.bidHistory?.length || 0} BIDS
-              </span>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[520px]">
-                <thead className="bg-surface-container-lowest border-b border-outline">
-                  <tr>
-                    <th className="px-gutter-md py-2.5 text-label-sm text-on-surface-muted uppercase">
-                      PLAYER
-                    </th>
-                    <th className="px-gutter-md py-2.5 text-label-sm text-on-surface-muted uppercase">
-                      OUTCOME
-                    </th>
-                    <th className="px-gutter-md py-2.5 text-label-sm text-on-surface-muted uppercase text-right">
-                      TIME
-                    </th>
-                    <th className="px-gutter-md py-2.5 text-label-sm text-on-surface-muted uppercase text-right">
-                      AMOUNT
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-outline-variant">
-                  {!detail.bidHistory?.length ? (
-                    <tr>
-                      <td
-                        colSpan={4}
-                        className="px-gutter-md py-8 text-center text-body-sm text-on-surface-muted"
-                      >
-                        No bids placed by this team yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    detail.bidHistory.map((b) => (
-                      <tr key={b.id} className="hover:bg-surface-container">
-                        <td className="px-gutter-md py-3 text-body-sm text-on-surface font-semibold">
-                          <Link href={`/players/${b.player.id}`} className="hover:text-primary">
-                            {b.player.name}
-                            {b.player.jerseyNo !== null ? ` (#${b.player.jerseyNo})` : ""}
-                          </Link>
-                          <span className="ml-2 text-on-surface-muted font-normal">
-                            {b.player.position}
-                          </span>
-                        </td>
-                        <td className="px-gutter-md py-3">
-                          <span
-                            className={`px-2 py-0.5 rounded-sm uppercase text-label-sm ${
-                              b.outcome === "WON"
-                                ? "bg-success text-on-success"
-                                : b.outcome === "LEADING"
-                                ? "bg-primary text-on-primary"
-                                : "bg-surface-container-highest text-on-surface-muted"
-                            }`}
-                          >
-                            {b.outcome}
-                          </span>
-                        </td>
-                        <td className="px-gutter-md py-3 text-body-sm text-on-surface-muted text-right tabular-nums">
-                          {formatRelativeTime(b.createdAt)}
-                        </td>
-                        <td className="px-gutter-md py-3 text-body-sm text-on-surface font-semibold text-right tabular-nums">
-                          {formatMoney(b.amount)}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </>
-      )}
-    </main>
+          </>
+        )}
+      </main>
+    </>
   );
 }
 
 export default function TeamDashboardPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-on-surface">
+    <div className="min-h-screen flex flex-col bg-[#0A0A0C] text-on-surface">
       <BroadcastHeader
         rightSlot={
           <Link
             href="/auction"
-            className="inline-flex items-center justify-center bg-primary text-on-primary px-gutter-md py-2.5 rounded-sm uppercase tracking-wider font-label text-label-lg hover:bg-burnt-orange hover:text-on-primary-container transition-colors duration-state-change"
+            className="inline-flex items-center justify-center gap-1.5 border border-primary/80 bg-[#121215] hover:bg-primary hover:text-on-primary text-primary px-gutter-md py-1.5 rounded-sm uppercase tracking-wider font-label text-label-sm font-bold transition-colors whitespace-nowrap"
           >
-            LIVE ROOM
+            <span>LIVE ROOM</span>
+            <span aria-hidden="true">→</span>
           </Link>
         }
       />

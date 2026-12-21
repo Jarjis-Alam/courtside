@@ -21,7 +21,7 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile Primary"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-surface-container-lowest border-t border-outline grid grid-cols-5 h-16"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#0A0A0C] border-t border-outline grid grid-cols-5 h-16"
     >
       {MOBILE_NAV.map((item) => {
         const active = isActive(item.href);

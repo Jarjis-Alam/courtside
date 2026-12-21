@@ -73,13 +73,13 @@ export default function SettingsTab({ token, snap, onRefresh, onNotice }: Props)
   return (
     <form
       onSubmit={handleSubmit}
-      className="max-w-2xl rounded-sm border border-outline bg-surface-container-low p-gutter-lg flex flex-col gap-gutter-lg"
+      className="max-w-2xl rounded-sm border border-primary/50 bg-[#121215] p-gutter-lg flex flex-col gap-gutter-lg"
     >
       <div className="border-b border-outline-variant pb-gutter-sm">
         <span className="text-label-sm text-primary uppercase block mb-gutter-xs">
           OFFICIAL RULES
         </span>
-        <h2 className="font-headline text-headline-md text-on-surface uppercase">
+        <h2 className="font-headline italic text-headline-md text-on-surface uppercase tracking-wider">
           AUCTION CONFIGURATION
         </h2>
       </div>

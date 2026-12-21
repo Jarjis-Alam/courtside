@@ -104,7 +104,7 @@ export default function TeamsTab({
           <span className="text-label-sm text-primary uppercase block mb-gutter-xs">
             FRANCHISE REGISTRY
           </span>
-          <h2 className="font-headline text-headline-md text-on-surface uppercase">TEAMS</h2>
+          <h2 className="font-headline italic text-headline-md text-on-surface uppercase tracking-wider">TEAMS</h2>
         </div>
         <button
           type="button"
@@ -210,7 +210,7 @@ export default function TeamsTab({
             return (
               <div
                 key={t.id}
-                className="flex flex-col justify-between gap-gutter-md rounded-sm border border-outline bg-surface-container-low p-gutter-lg"
+                className="flex flex-col justify-between gap-gutter-md rounded-sm border border-primary/50 bg-[#121215] p-gutter-lg"
               >
                 <div className="flex flex-col gap-gutter-md">
                   <div className="flex items-center gap-gutter-md">

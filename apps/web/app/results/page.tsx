@@ -65,111 +65,152 @@ export default function ResultsPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-on-surface">
+    <div className="min-h-screen flex flex-col bg-[#0A0A0C] text-on-surface">
       <BroadcastHeader
         rightSlot={
           <button
             type="button"
             disabled={!data || data.sold.length === 0}
             onClick={exportCsv}
-            className="inline-flex items-center gap-gutter-xs bg-surface-container-high border border-outline hover:border-primary text-on-surface px-gutter-md py-2 rounded-sm uppercase font-label text-label-md disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 border border-primary/80 bg-[#121215] hover:bg-primary hover:text-on-primary text-primary px-gutter-md py-1.5 rounded-sm uppercase font-label text-label-sm font-bold disabled:opacity-40 transition-colors"
           >
-            <span className="material-symbols-outlined text-title-md">download</span>
+            <span className="material-symbols-outlined text-[16px]">download</span>
             EXPORT CSV
           </button>
         }
       />
 
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 md:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl pb-24 md:pb-gutter-xl">
-        <section className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-outline pb-gutter-lg">
-          <div>
-            <span className="text-label-md text-primary uppercase block mb-gutter-xs">
-              OFFICIAL LEDGER
-            </span>
-            <h1 className="font-headline text-display-md-mobile md:text-display-md text-on-surface uppercase">
-              AUCTION RESULTS &amp; RECORDS
-            </h1>
+      {/* Hero Banner Strip */}
+      <section className="relative overflow-hidden border-b border-outline bg-[#0A0A0C]">
+        <img
+          src="/images/hero-court.png"
+          alt="Intra Basketball League arena"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[75%_25%] opacity-40"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(10,10,12,0.96)_0%,rgba(10,10,12,0.88)_45%,rgba(10,10,12,0.35)_100%)]"
+        />
+        <div className="relative z-10 max-w-[1440px] mx-auto px-4 md:px-gutter-xl py-8 md:py-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <span
+              className="w-1.5 h-16 md:h-20 bg-primary -skew-x-[12deg] shrink-0"
+              aria-hidden="true"
+            />
+            <div>
+              <span className="text-label-sm md:text-label-md italic font-semibold tracking-[0.22em] text-on-surface uppercase block">
+                OFFICIAL DRAFT LEDGER
+              </span>
+              <h1 className="font-headline italic text-[40px] sm:text-[52px] md:text-[64px] leading-[0.92] uppercase mt-1">
+                <span className="text-on-surface">AUCTION </span>
+                <span className="text-primary">RESULTS</span>
+              </h1>
+              <p className="text-body-sm md:text-body-md text-on-surface-muted mt-1.5">
+                Live sold player records, unsold list, team expenditure, and final rosters.
+              </p>
+            </div>
           </div>
-          <span className="text-label-md text-on-surface-muted uppercase tabular-nums">
+
+          <span className="border border-primary/60 bg-[#121215] px-3 py-1.5 rounded-sm text-label-sm uppercase text-primary font-bold">
             {data?.auction.status || "—"}
           </span>
-        </section>
+        </div>
+      </section>
 
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 md:px-gutter-xl py-6 md:py-8 flex flex-col gap-6 pb-24 md:pb-10">
         {error && (
-          <div className="border border-error bg-surface-container-low p-gutter-md text-body-sm text-error">
+          <div className="border border-error bg-[#121215] p-gutter-md rounded-sm text-body-sm text-error">
             {error}
           </div>
         )}
 
         {loading || !data ? (
-          <div className="border border-outline bg-surface-container-low p-gutter-xl text-center text-on-surface-muted">
+          <div className="border border-outline bg-[#121215] p-gutter-xl rounded-sm text-center text-on-surface-muted">
             Loading auction results…
           </div>
         ) : (
           <>
-            {/* Summary KPIs */}
-            <section className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-              <div className="bg-surface-container-low border border-outline p-gutter-lg rounded-sm">
-                <span className="text-label-sm text-on-surface-muted uppercase block">
-                  PLAYERS SOLD
+            {/* 4 Orange-Bordered KPI Cards */}
+            <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
+                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                  verified
                 </span>
-                <span className="font-headline text-display-md text-success tabular-nums">
-                  {data.sold.length}
-                </span>
+                <div>
+                  <span className="font-headline text-[38px] leading-none text-success tabular-nums block">
+                    {data.sold.length}
+                  </span>
+                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                    PLAYERS SOLD
+                  </span>
+                </div>
               </div>
-              <div className="bg-surface-container-low border border-outline p-gutter-lg rounded-sm">
-                <span className="text-label-sm text-on-surface-muted uppercase block">UNSOLD</span>
-                <span className="font-headline text-display-md text-on-surface-muted tabular-nums">
-                  {data.unsold.length}
+
+              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
+                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                  hourglass_empty
                 </span>
+                <div>
+                  <span className="font-headline text-[38px] leading-none text-on-surface-muted tabular-nums block">
+                    {data.unsold.length}
+                  </span>
+                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                    UNSOLD
+                  </span>
+                </div>
               </div>
-              <div className="bg-surface-container-low border border-outline p-gutter-lg rounded-sm">
-                <span className="text-label-sm text-on-surface-muted uppercase block">
-                  TOTAL SPENT
+
+              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
+                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                  database
                 </span>
-                <span className="font-headline text-display-md text-primary tabular-nums">
-                  {formatMoney(data.totalSpent)}
-                </span>
+                <div className="min-w-0">
+                  <span className="font-headline text-[34px] leading-none text-primary tabular-nums block truncate">
+                    {formatMoney(data.totalSpent)}
+                  </span>
+                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                    TOTAL SPENT
+                  </span>
+                </div>
               </div>
-              <div className="bg-surface-container-low border border-outline p-gutter-lg rounded-sm">
-                <span className="text-label-sm text-on-surface-muted uppercase block">
-                  TOP SALE
+
+              <div className="bg-[#121215] border border-primary/70 px-5 py-4 rounded-sm flex items-center gap-4">
+                <span className="material-symbols-outlined text-primary text-[34px] shrink-0">
+                  emoji_events
                 </span>
-                <span className="font-headline text-display-md text-on-surface tabular-nums">
-                  {data.sold[0] ? formatMoney(data.sold[0].amount) : "—"}
-                </span>
+                <div className="min-w-0">
+                  <span className="font-headline text-[34px] leading-none text-on-surface tabular-nums block truncate">
+                    {data.sold[0] ? formatMoney(data.sold[0].amount) : "—"}
+                  </span>
+                  <span className="text-label-sm uppercase tracking-[0.12em] text-on-surface-muted block mt-1">
+                    TOP SALE
+                  </span>
+                </div>
               </div>
             </section>
 
             {/* Sold Players Table */}
-            <section>
-              <div className="flex items-baseline justify-between mb-gutter-md">
-                <h2 className="font-headline text-headline-md text-on-surface uppercase">
-                  SOLD PLAYERS
-                </h2>
-                <span className="text-label-md text-on-surface-muted uppercase tabular-nums">
+            <section className="border border-primary/50 bg-[#121215] rounded-sm overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-outline bg-[#0F0F12] flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-primary text-[18px]">gavel</span>
+                  <h2 className="font-headline italic text-headline-sm text-on-surface uppercase tracking-wider">
+                    SOLD PLAYERS
+                  </h2>
+                </div>
+                <span className="text-[10px] text-on-surface-muted uppercase tabular-nums">
                   {data.sold.length} RECORDS
                 </span>
               </div>
-              <div className="border border-outline bg-surface-container-low rounded-sm overflow-x-auto">
+              <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[600px]">
-                  <thead className="bg-surface-container-lowest border-b border-outline">
+                  <thead className="bg-[#0A0A0C] border-b border-outline text-[10px] text-on-surface-muted uppercase">
                     <tr>
-                      <th className="px-gutter-md py-3 text-label-md text-on-surface-muted uppercase">
-                        PLAYER
-                      </th>
-                      <th className="px-gutter-md py-3 text-label-md text-on-surface-muted uppercase">
-                        POS
-                      </th>
-                      <th className="px-gutter-md py-3 text-label-md text-on-surface-muted uppercase">
-                        WINNING TEAM
-                      </th>
-                      <th className="px-gutter-md py-3 text-label-md text-on-surface-muted uppercase text-right">
-                        BASE PRICE
-                      </th>
-                      <th className="px-gutter-md py-3 text-label-md text-on-surface-muted uppercase text-right">
-                        FINAL PRICE
-                      </th>
+                      <th className="px-4 py-2.5">PLAYER</th>
+                      <th className="px-4 py-2.5">POS</th>
+                      <th className="px-4 py-2.5">WINNING TEAM</th>
+                      <th className="px-4 py-2.5 text-right">BASE PRICE</th>
+                      <th className="px-4 py-2.5 text-right">FINAL PRICE</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant">
@@ -177,7 +218,7 @@ export default function ResultsPage() {
                       <tr>
                         <td
                           colSpan={5}
-                          className="px-gutter-md py-10 text-center text-body-sm text-on-surface-muted"
+                          className="px-4 py-10 text-center text-label-sm uppercase text-on-surface-muted"
                         >
                           No players have been sold yet.
                         </td>
@@ -185,24 +226,24 @@ export default function ResultsPage() {
                     ) : (
                       data.sold.map((s) => (
                         <tr key={s.id} className="hover:bg-surface-container">
-                          <td className="px-gutter-md py-3 text-body-md text-on-surface font-semibold">
+                          <td className="px-4 py-3 text-body-md text-on-surface font-semibold">
                             <Link href={`/players/${s.player.id}`} className="hover:text-primary">
                               {s.player.name}
                               {s.player.jerseyNo !== null ? ` (#${s.player.jerseyNo})` : ""}
                             </Link>
                           </td>
-                          <td className="px-gutter-md py-3 text-body-sm text-on-surface-muted">
+                          <td className="px-4 py-3 text-body-sm text-on-surface-muted">
                             {POSITION_LABEL[s.player.position]}
                           </td>
-                          <td className="px-gutter-md py-3 text-body-sm text-on-surface">
+                          <td className="px-4 py-3 text-body-sm text-on-surface">
                             <Link href={`/team?teamId=${s.team.id}`} className="hover:text-primary">
                               {s.team.name}
                             </Link>
                           </td>
-                          <td className="px-gutter-md py-3 text-body-sm text-on-surface-muted text-right tabular-nums">
+                          <td className="px-4 py-3 text-body-sm text-on-surface-muted text-right tabular-nums">
                             {formatMoney(s.player.basePrice)}
                           </td>
-                          <td className="px-gutter-md py-3 text-body-md text-success font-semibold text-right tabular-nums">
+                          <td className="px-4 py-3 text-body-md text-success font-semibold text-right tabular-nums">
                             {formatMoney(s.amount)}
                           </td>
                         </tr>
@@ -214,67 +255,70 @@ export default function ResultsPage() {
             </section>
 
             {/* Team Expenditure & Unsold */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-              <section className="lg:col-span-7 border border-outline bg-surface-container-low rounded-sm overflow-x-auto">
-                <div className="px-gutter-md py-3 border-b border-outline bg-surface-container-lowest">
-                  <h2 className="font-headline text-headline-sm text-on-surface uppercase">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <section className="lg:col-span-7 border border-primary/50 bg-[#121215] rounded-sm overflow-x-auto">
+                <div className="px-4 py-2.5 border-b border-outline bg-[#0F0F12]">
+                  <h2 className="font-headline italic text-headline-sm text-on-surface uppercase tracking-wider">
                     TEAM EXPENDITURE REPORT
                   </h2>
                 </div>
                 <table className="w-full text-left border-collapse">
-                  <thead className="bg-surface-container-lowest border-b border-outline">
+                  <thead className="bg-[#0A0A0C] border-b border-outline text-[10px] text-on-surface-muted uppercase">
                     <tr>
-                      <th className="px-gutter-md py-2.5 text-label-sm text-on-surface-muted uppercase">
-                        TEAM
-                      </th>
-                      <th className="px-gutter-md py-2.5 text-label-sm text-on-surface-muted uppercase text-right">
-                        PLAYERS
-                      </th>
-                      <th className="px-gutter-md py-2.5 text-label-sm text-on-surface-muted uppercase text-right">
-                        SPENT
-                      </th>
-                      <th className="px-gutter-md py-2.5 text-label-sm text-on-surface-muted uppercase text-right">
-                        LEFT
-                      </th>
+                      <th className="px-4 py-2.5">TEAM</th>
+                      <th className="px-4 py-2.5 text-right">PLAYERS</th>
+                      <th className="px-4 py-2.5 text-right">SPENT</th>
+                      <th className="px-4 py-2.5 text-right">LEFT</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant">
-                    {data.teamSummaries.map((t) => (
-                      <tr key={t.id}>
-                        <td className="px-gutter-md py-3 text-body-sm font-semibold text-on-surface">
-                          <Link href={`/team?teamId=${t.id}`} className="hover:text-primary">
-                            {t.name}
-                          </Link>
-                        </td>
-                        <td className="px-gutter-md py-3 text-body-sm text-on-surface-muted text-right tabular-nums">
-                          {t.playerCount} / {data.auction.squadLimit}
-                        </td>
-                        <td className="px-gutter-md py-3 text-body-sm text-on-surface text-right tabular-nums">
-                          {formatMoney(t.totalSpent)}
-                        </td>
-                        <td className="px-gutter-md py-3 text-body-sm text-primary font-semibold text-right tabular-nums">
-                          {formatMoney(t.purse)}
+                    {data.teamSummaries.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={4}
+                          className="px-4 py-8 text-center text-label-sm uppercase text-on-surface-muted"
+                        >
+                          No teams registered yet.
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      data.teamSummaries.map((t) => (
+                        <tr key={t.id}>
+                          <td className="px-4 py-3 text-body-sm font-semibold text-on-surface">
+                            <Link href={`/team?teamId=${t.id}`} className="hover:text-primary">
+                              {t.name}
+                            </Link>
+                          </td>
+                          <td className="px-4 py-3 text-body-sm text-on-surface-muted text-right tabular-nums">
+                            {t.playerCount} / {data.auction.squadLimit}
+                          </td>
+                          <td className="px-4 py-3 text-body-sm text-on-surface text-right tabular-nums">
+                            {formatMoney(t.totalSpent)}
+                          </td>
+                          <td className="px-4 py-3 text-body-sm text-primary font-semibold text-right tabular-nums">
+                            {formatMoney(t.purse)}
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </section>
 
-              <section className="lg:col-span-5 border border-outline bg-surface-container-low rounded-sm overflow-hidden">
-                <div className="px-gutter-md py-3 border-b border-outline bg-surface-container-lowest">
-                  <h2 className="font-headline text-headline-sm text-on-surface uppercase">
+              <section className="lg:col-span-5 border border-primary/50 bg-[#121215] rounded-sm overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-outline bg-[#0F0F12]">
+                  <h2 className="font-headline italic text-headline-sm text-on-surface uppercase tracking-wider">
                     UNSOLD PLAYERS ({data.unsold.length})
                   </h2>
                 </div>
                 <div className="divide-y divide-outline-variant">
                   {data.unsold.length === 0 ? (
-                    <div className="p-gutter-md text-body-sm text-on-surface-muted text-center">
+                    <div className="p-6 text-label-sm uppercase text-on-surface-muted text-center">
                       No unsold players.
                     </div>
                   ) : (
                     data.unsold.map((p) => (
-                      <div key={p.id} className="px-gutter-md py-3 flex items-center justify-between">
+                      <div key={p.id} className="px-4 py-3 flex items-center justify-between">
                         <div>
                           <Link
                             href={`/players/${p.id}`}
@@ -282,7 +326,7 @@ export default function ResultsPage() {
                           >
                             {p.name}
                           </Link>
-                          <span className="block text-body-sm text-on-surface-muted">
+                          <span className="block text-[11px] text-on-surface-muted">
                             {POSITION_LABEL[p.position]}
                           </span>
                         </div>
@@ -297,66 +341,73 @@ export default function ResultsPage() {
             </div>
 
             {/* Final Team Rosters */}
-            <section>
-              <div className="flex items-baseline justify-between mb-gutter-md">
-                <h2 className="font-headline text-headline-md text-on-surface uppercase">
-                  FINAL TEAM ROSTERS
-                </h2>
-                <span className="text-label-md text-on-surface-muted uppercase tabular-nums">
-                  {data.teamSummaries.length} CLUBS
-                </span>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
-                {data.teamSummaries.map((t) => (
-                  <div
-                    key={t.id}
-                    className="border border-outline bg-surface-container-low rounded-sm overflow-hidden flex flex-col"
-                  >
-                    <div className="px-gutter-md py-3 border-b border-outline bg-surface-container-lowest flex items-center justify-between gap-2">
-                      <Link
-                        href={`/team?teamId=${t.id}`}
-                        className="font-headline text-headline-sm text-on-surface uppercase hover:text-primary truncate"
-                      >
-                        {t.name}
-                      </Link>
-                      <span className="text-label-sm text-primary uppercase tabular-nums shrink-0">
-                        {formatMoney(t.purse)} LEFT
-                      </span>
-                    </div>
-                    <div className="divide-y divide-outline-variant flex-1">
-                      {!t.roster || t.roster.length === 0 ? (
-                        <div className="p-gutter-md text-body-sm text-on-surface-muted text-center">
-                          No players acquired.
-                        </div>
-                      ) : (
-                        t.roster.map((r) => (
-                          <div
-                            key={r.purchaseId}
-                            className="px-gutter-md py-2.5 flex items-center justify-between gap-2"
-                          >
-                            <div className="min-w-0">
-                              <Link
-                                href={`/players/${r.playerId}`}
-                                className="text-body-sm font-semibold text-on-surface hover:text-primary truncate block"
-                              >
-                                {r.name}
-                                {r.jerseyNo !== null ? ` (#${r.jerseyNo})` : ""}
-                              </Link>
-                              <span className="text-label-sm text-on-surface-muted uppercase">
-                                {r.position}
+            {data.teamSummaries.length > 0 && (
+              <section>
+                <div className="flex items-center justify-between mb-3 border-b border-outline pb-2">
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-primary text-[20px]">
+                      shield
+                    </span>
+                    <h2 className="font-headline italic text-headline-md text-on-surface uppercase tracking-wider">
+                      FINAL TEAM ROSTERS
+                    </h2>
+                  </div>
+                  <span className="text-label-sm text-on-surface-muted uppercase tabular-nums">
+                    {data.teamSummaries.length} CLUBS
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {data.teamSummaries.map((t) => (
+                    <div
+                      key={t.id}
+                      className="border border-primary/50 bg-[#121215] rounded-sm overflow-hidden flex flex-col"
+                    >
+                      <div className="px-4 py-2.5 border-b border-outline bg-[#0F0F12] flex items-center justify-between gap-2">
+                        <Link
+                          href={`/team?teamId=${t.id}`}
+                          className="font-headline italic text-headline-sm text-on-surface uppercase hover:text-primary truncate"
+                        >
+                          {t.name}
+                        </Link>
+                        <span className="text-label-sm text-primary uppercase tabular-nums shrink-0">
+                          {formatMoney(t.purse)} LEFT
+                        </span>
+                      </div>
+                      <div className="divide-y divide-outline-variant flex-1">
+                        {!t.roster || t.roster.length === 0 ? (
+                          <div className="p-5 text-label-sm uppercase text-on-surface-muted text-center">
+                            No players acquired.
+                          </div>
+                        ) : (
+                          t.roster.map((r) => (
+                            <div
+                              key={r.purchaseId}
+                              className="px-4 py-2.5 flex items-center justify-between gap-2"
+                            >
+                              <div className="min-w-0">
+                                <Link
+                                  href={`/players/${r.playerId}`}
+                                  className="text-body-sm font-semibold text-on-surface hover:text-primary truncate block"
+                                >
+                                  {r.name}
+                                  {r.jerseyNo !== null ? ` (#${r.jerseyNo})` : ""}
+                                </Link>
+                                <span className="text-[10px] text-on-surface-muted uppercase">
+                                  {r.position}
+                                </span>
+                              </div>
+                              <span className="text-body-sm text-success font-semibold tabular-nums shrink-0">
+                                {formatMoney(r.amount)}
                               </span>
                             </div>
-                            <span className="text-body-sm text-success font-semibold tabular-nums shrink-0">
-                              {formatMoney(r.amount)}
-                            </span>
-                          </div>
-                        ))
-                      )}
+                          ))
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </section>
+                  ))}
+                </div>
+              </section>
+            )}
           </>
         )}
       </main>

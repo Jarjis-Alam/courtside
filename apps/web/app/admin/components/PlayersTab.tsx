@@ -342,7 +342,7 @@ export default function PlayersTab({
           <span className="text-label-sm text-primary uppercase block mb-gutter-xs">
             ROSTER REGISTRY
           </span>
-          <h2 className="font-headline text-headline-md text-on-surface uppercase">PLAYER POOL</h2>
+          <h2 className="font-headline italic text-headline-md text-on-surface uppercase tracking-wider">PLAYER POOL</h2>
         </div>
 
         <div className="flex flex-wrap gap-gutter-sm">
@@ -684,7 +684,7 @@ export default function PlayersTab({
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-sm border border-outline bg-surface-container-low">
+      <div className="overflow-x-auto rounded-sm border border-primary/50 bg-[#121215]">
         <table className="w-full min-w-[700px] border-collapse text-left">
           <thead className="border-b border-outline bg-surface-container-lowest text-label-sm text-on-surface-muted uppercase">
             <tr>
