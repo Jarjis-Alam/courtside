@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  CAPTAIN
+}
+
+enum AuctionStatus {
+  DRAFT
+  SCHEDULED
+  LIVE
+  PAUSED
+  COMPLETED
+}
+
+enum PlayerPosition {
+  PG
+  SG
+  SF
+  PF
+  C
+}
+
+enum PlayerStatus {
+  PENDING
+  LIVE
+  SOLD
+  UNSOLD
+}
+
+enum AuctionEventType {
+  AUCTION_STARTED
+  AUCTION_PAUSED
+  AUCTION_RESUMED
+  AUCTION_COMPLETED
+  AUCTION_RESET
+  PLAYER_OPENED
+  BID_PLACED
+  PLAYER_SOLD
+  PLAYER_UNSOLD
+  SALE_REVERSED
+  PLAYER_REQUEUED
+  PLAYERS_IMPORTED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(CAPTAIN)
+  teamId       String?
+  team         Team?    @relation(fields: [teamId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Auction {
+  id                 String        @id @default(cuid())
+  name               String
+  status             AuctionStatus @default(DRAFT)
+  startingPurse      Int
+  squadLimit         Int           @default(8)
+  minPlayers         Int           @default(5)
+  bidIncrement       Int           @default(100)
+  bidDurationSeconds Int           @default(15)
+  lateBidWindow      Int           @default(5)
+  lateBidExtension   Int           @default(5)
+  currentPlayerId    String?
+  currentBid         Int?
+  currentLeaderId    String?
+  deadline           DateTime?
+  pausedRemainingMs  Int?
+  version            Int           @default(0)
+  teams              Team[]
+  players             Player[]
+  bids                Bid[]
+  events              AuctionEvent[]
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+}
+
+model Team {
+  id        String     @id @default(cuid())
+  auctionId String
+  auction   Auction    @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  name      String
+  shortName String
+  logoUrl   String?
+  purse     Int
+  users     User[]
+  purchases Purchase[]
+  bids      Bid[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@unique([auctionId, name])
+}
+
+model Player {
+  id                String         @id @default(cuid())
+  auctionId         String
+  auction           Auction        @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  name              String
+  jerseyNo          Int?
+  position          PlayerPosition
+  secondaryPosition PlayerPosition?
+  heightCm          Int?
+  photoUrl          String?
+  basePrice         Int
+  status            PlayerStatus   @default(PENDING)
+  purchases         Purchase[]
+  bids              Bid[]
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+}
+
+model Bid {
+  id        String   @id @default(cuid())
+  auctionId String
+  auction   Auction  @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  playerId  String
+  player    Player   @relation(fields: [playerId], references: [id])
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id])
+  amount    Int
+  createdAt DateTime @default(now())
+
+  @@index([auctionId, createdAt])
+}
+
+model Purchase {
+  id        String   @id @default(cuid())
+  playerId  String   @unique
+  player    Player   @relation(fields: [playerId], references: [id])
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id])
+  amount    Int
+  createdAt DateTime @default(now())
+}
+
+model AuctionEvent {
+  id        String           @id @default(cuid())
+  auctionId String
+  auction   Auction          @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  type      AuctionEventType
+  payload   Json
+  createdAt DateTime         @default(now())
+
+  @@index([auctionId, createdAt])
+}

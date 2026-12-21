@@ -1,0 +1,6 @@
+{
+  "name":"courtside","private":true,"version":"0.1.0",
+  "workspaces":["apps/*"],
+  "scripts":{"dev":"concurrently \"npm run dev --workspace @courtside/api\" \"npm run dev --workspace @courtside/web\"","build":"npm run build --workspace @courtside/api && npm run build --workspace @courtside/web","db:generate":"npm run db:generate --workspace @courtside/api","db:migrate":"npm run db:migrate --workspace @courtside/api","db:seed":"npm run db:seed --workspace @courtside/api"},
+  "devDependencies":{"concurrently":"^9.1.2","typescript":"^5.7.3"}
+}
